@@ -48,8 +48,6 @@ public class PrestigeTreeManager : MonoBehaviour
     {
         localTestPoints = fallbackTestPoints;
         allNodes = Object.FindObjectsByType<PrestigeNode>(FindObjectsSortMode.None);
-
-        // Загружаем сохранённые уровни для каждой кнопки дерева
         if (MetaProgressionManager.Instance != null)
         {
             foreach (PrestigeNode node in allNodes)
