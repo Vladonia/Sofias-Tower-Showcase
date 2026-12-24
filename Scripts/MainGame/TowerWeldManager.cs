@@ -47,8 +47,6 @@ public class TowerWeldManager : MonoBehaviour
 
         float pulse = Mathf.PingPong(Time.time * 3.5f, 1.5f);
         float brightness = Mathf.Lerp(0.7f, 1.0f, pulse);
-
-        // Исходная выбранная группа подсвечивается голубым цветом
         Color sourceBlue = new Color(0.25f, 0.75f, 1.0f, 1f);
         ApplyTintToGroup(sourceGroup, sourceBlue);
 
@@ -104,13 +102,10 @@ public class TowerWeldManager : MonoBehaviour
 
     private void HandleWeldClickInput()
     {
-        // Защита от мгновенного сброса в тот же кадр, когда нажата кнопка "Скрепить этажи"
         if (Time.frameCount == weldingStartFrame) return;
 
         var pointer = UnityEngine.InputSystem.Pointer.current;
         if (pointer == null || !pointer.press.wasPressedThisFrame) return;
-
-        // Если игрок кликнул по любой кнопке или панели UI (Магазин, Фарм и т.д.) — сбрасываем режим скрепления
         if (EventSystem.current != null &&
             (EventSystem.current.IsPointerOverGameObject() || EventSystem.current.IsPointerOverGameObject(0)))
         {
@@ -211,8 +206,6 @@ public class TowerWeldManager : MonoBehaviour
 
     private void ExecuteWeldMerge(List<Floor> groupA, List<Floor> groupB)
     {
-        // Записываем связи ТОЛЬКО между физически соседними ярусами (разница по ярусу == 1),
-        // чтобы при взрыве среднего этажа связка честно распадалась на две половины!
         foreach (Floor a in groupA)
         {
             if (a == null) continue;
@@ -278,8 +271,6 @@ public class TowerWeldManager : MonoBehaviour
         destroyedFloor.SetWeldedGroup(null);
 
         if (oldGroup == null) return;
-
-        // Собираем всех выживших из этой связки и сразу открепляем их от старого родителя
         List<Floor> remainingFloors = new List<Floor>();
         foreach (Floor f in oldGroup.memberFloors)
         {
@@ -290,8 +281,6 @@ public class TowerWeldManager : MonoBehaviour
                 remainingFloors.Add(f);
             }
         }
-
-        // Очищаем список старого контроллера, чтобы повторный вызов из OnDestroy ничего не делал
         oldGroup.memberFloors.Clear();
 
         if (destroyedFloor.transform.parent == oldGroup.transform)
@@ -300,8 +289,6 @@ public class TowerWeldManager : MonoBehaviour
         }
 
         Destroy(oldGroup.gameObject);
-
-        // Разбиваем выживших на новые связные группы или одиночные блоки
         HashSet<Floor> visited = new HashSet<Floor>();
         foreach (Floor startNode in remainingFloors)
         {
