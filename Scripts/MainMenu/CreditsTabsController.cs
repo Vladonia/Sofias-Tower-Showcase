@@ -5,8 +5,8 @@ using TMPro;
 public class CreditsTabsController : MonoBehaviour
 {
     [Header("Контейнеры вкладок")]
-    [SerializeField] private GameObject authorsPageObject;   // Вкладка 1: "Авторы"
-    [SerializeField] private GameObject sofiaMemoryPageObject; // Вкладка 2: "Памяти Софии"
+    [SerializeField] private GameObject authorsPageObject;
+    [SerializeField] private GameObject sofiaMemoryPageObject;
     [Header("Скроллы вкладок (для автосброса наверх при переключении)")]
     [SerializeField] private ScrollRect authorsScrollRect;
     [SerializeField] private ScrollRect sofiaScrollRect;
@@ -20,9 +20,9 @@ public class CreditsTabsController : MonoBehaviour
     [SerializeField] private TextMeshProUGUI sofiaTabButtonText;
 
     [Header("Цвета темы для вкладок")]
-    [SerializeField] private Color accentOrangeColor = new Color(0.941f, 0.267f, 0.180f, 1f); // #F0442E
-    [SerializeField] private Color lightBgColor = new Color(0.961f, 0.941f, 0.863f, 1f);      // #F5F0DC
-    [SerializeField] private Color darkBgColor = new Color(0.090f, 0.090f, 0.090f, 1f);       // #171717
+    [SerializeField] private Color accentOrangeColor = new Color(0.941f, 0.267f, 0.180f, 1f);
+    [SerializeField] private Color lightBgColor = new Color(0.961f, 0.941f, 0.863f, 1f);
+    [SerializeField] private Color darkBgColor = new Color(0.090f, 0.090f, 0.090f, 1f);
 
     private bool isSofiaTabActive = false;
 
@@ -39,14 +39,12 @@ public class CreditsTabsController : MonoBehaviour
 
     private void OnEnable()
     {
-        // При каждом открытии панели титров начинаем со вкладки "Авторы"
         isSofiaTabActive = false;
         RefreshTabsVisual();
     }
 
     private void Update()
     {
-        // Если игрок сменил тему при открытых титрах — актуализируем цвета кнопок
         RefreshTabsVisual();
     }
 
@@ -80,8 +78,6 @@ public class CreditsTabsController : MonoBehaviour
 
         bool isDark = UIManager.Instance != null ? UIManager.Instance.IsDarkTheme : (PlayerPrefs.GetInt("Game_IsDarkTheme", 0) == 1);
         Color inactiveBg = isDark ? darkBgColor : lightBgColor;
-
-        // Активная вкладка выделяется оранжевой заливкой #F0442E с контрастным текстом, неактивная — цветом фона темы с оранжевым текстом
         if (authorsTabButtonImage != null)
             authorsTabButtonImage.color = !isSofiaTabActive ? accentOrangeColor : inactiveBg;
         if (authorsTabButtonText != null)
