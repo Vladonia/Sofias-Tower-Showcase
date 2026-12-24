@@ -20,7 +20,7 @@ public class UILineConnector : MaskableGraphic
     [Header("Цвета состояния")]
     [SerializeField] private Color lockedLightThemeColor = Color.black;
     [SerializeField] private Color lockedDarkThemeColor = new Color(0.25f, 0.25f, 0.25f, 1f);
-    [SerializeField] private Color unlockedAccentColor = new Color(0.941f, 0.267f, 0.180f, 1f); // #F0442E
+    [SerializeField] private Color unlockedAccentColor = new Color(0.941f, 0.267f, 0.180f, 1f);
 
     private bool isUnlocked = false;
     private bool isDarkTheme = false;
@@ -31,15 +31,13 @@ public class UILineConnector : MaskableGraphic
     protected override void Awake()
     {
         base.Awake();
-        raycastTarget = false; // Линии не мешают таскать ScrollView
+        raycastTarget = false;
         RefreshColor();
     }
 #if UNITY_EDITOR
     private void Update()
     {
         if (startNode == null || endNode == null) return;
-
-        // Автоматически перерисовываем линию, если ты двигаешь кнопки в редакторе
         if (startNode.position != lastStartPos || endNode.position != lastEndPos)
         {
             lastStartPos = startNode.position;
@@ -54,7 +52,6 @@ public class UILineConnector : MaskableGraphic
         isUnlocked = unlocked;
         if (isUnlocked)
         {
-            // Поднимаем активную линию поверх закрытых чёрных на перекрёстках
             transform.SetAsLastSibling();
         }
         RefreshColor();
@@ -95,8 +92,6 @@ public class UILineConnector : MaskableGraphic
             p1 = new Vector2(p0.x, midY);
             p2 = new Vector2(p3.x, midY);
         }
-
-        // Рисуем 3 отрезка ломаной с нахлёстом в полтолщины, чтобы углы 90° были идеально острыми
         AddSegmentQuad(vh, p0, p1, lineThickness);
         AddSegmentQuad(vh, p1, p2, lineThickness);
         AddSegmentQuad(vh, p2, p3, lineThickness);
@@ -109,8 +104,6 @@ public class UILineConnector : MaskableGraphic
 
         dir.Normalize();
         float half = thickness * 0.5f;
-
-        // Продлеваем концы на half для идеальной стыковки углов без ступенек
         Vector2 start = a - dir * half;
         Vector2 end = b + dir * half;
         Vector2 normal = new Vector2(-dir.y, dir.x) * half;
