@@ -6,11 +6,11 @@ using TMPro;
 public class QuestCardUI : MonoBehaviour
 {
     [Header("Элементы карточки задания")]
-    [SerializeField] private TextMeshProUGUI titleText;           // Условие ("Достичь высоты 100м")
-    [SerializeField] private GameObject progressBarRoot;          // Корневой объект прогресс-бара (выключается при выполнении)
-    [SerializeField] private Slider progressSlider;               // Сама шкала прогресса
-    [SerializeField] private TextMeshProUGUI progressValueText;   // Текст внутри шкалы ("45 / 100")
-    [SerializeField] private TextMeshProUGUI completedStatusText; // Текст при выполнении ("ВЫПОЛНЕНО!")
+    [SerializeField] private TextMeshProUGUI titleText;
+    [SerializeField] private GameObject progressBarRoot;
+    [SerializeField] private Slider progressSlider;
+    [SerializeField] private TextMeshProUGUI progressValueText;
+    [SerializeField] private TextMeshProUGUI completedStatusText;
 
     [Header("Настройка Светлой и Тёмной темы карточки")]
     [SerializeField] private List<UIManager.ThemeUIElement> cardThemeImages;
