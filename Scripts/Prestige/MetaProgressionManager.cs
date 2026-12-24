@@ -5,17 +5,17 @@ using UnityEngine.SceneManagement;
 
 public enum QuestConditionType
 {
-    CurrentHeightMeters,        // Текущая высота башни в метрах (3м / 5м)
-    AliveFloorsCount,           // Количество "живых" этажей на башне
-    PassiveIncomePerSec,        // Пассивный доход в секунду
-    CurrentGoldBalance,         // Накопить сумму VladoniaCoin на балансе
-    MaxSingleFloorLevel,        // Прокачать любой этаж до N уровня
-    FiresExtinguishedSession,   // Потушить N пожаров за забег
-    GasLeaksFixedSession,       // Перекрыть N утечек газа за забег
-    CrimesResolvedSession,      // Раскрыть N преступлений за забег
-    DronesShotDownSession,      // Сбить N дронов Грюндекса за забег
-    MaxWeldedGroupSize,         // Скрепить монолит из N этажей
-    SeismicFoundationLevel      // Прокачать сейсмоустойчивый фундамент до N ур.
+    CurrentHeightMeters,
+    AliveFloorsCount,
+    PassiveIncomePerSec,
+    CurrentGoldBalance,
+    MaxSingleFloorLevel,
+    FiresExtinguishedSession,
+    GasLeaksFixedSession,
+    CrimesResolvedSession,
+    DronesShotDownSession,
+    MaxWeldedGroupSize,
+    SeismicFoundationLevel
 }
 
 [Serializable]
@@ -71,16 +71,12 @@ public class MetaProgressionManager : MonoBehaviour
 
     [Header("Настройка всех сюжетных веток заданий")]
     public List<QuestBranchConfig> questBranches = new List<QuestBranchConfig>();
-
-    // Глобальные данные (сохраняются между забегами)
     public double PrestigePoints { get; private set; } = 0;
     public float MaxTowerHeightRecord { get; private set; } = 0f;
     public int MaxFloorCountRecord { get; private set; } = 0;
 
     private Dictionary<string, int> upgradeLevels = new Dictionary<string, int>();
     private Dictionary<string, SavedQuestBranchEntry> branchProgress = new Dictionary<string, SavedQuestBranchEntry>();
-
-    // Сессионные счётчики (сбрасываются при переходе в Престиж)
     public int SessionFiresExtinguished { get; private set; }
     public int SessionGasLeaksFixed { get; private set; }
     public int SessionCrimesResolved { get; private set; }
@@ -122,7 +118,6 @@ public class MetaProgressionManager : MonoBehaviour
         SessionDronesShotDown = drones;
         SessionMaxWeldedSize = Mathf.Max(1, maxWeld);
     }
-    // --- УПРАВЛЕНИЕ ОЧКАМИ И ПЕРКАМИ ПРЕСТИЖА ---
 
     public void AddPrestigePoints(double amount)
     {
@@ -154,8 +149,6 @@ public class MetaProgressionManager : MonoBehaviour
         SaveProgress();
     }
 
-    // --- СЕССИОННЫЕ СОБЫТИЯ ДЛЯ ЗАДАНИЙ ---
-
     public void RegisterFireExtinguished() { SessionFiresExtinguished++; }
     public void RegisterGasLeakFixed() { SessionGasLeaksFixed++; }
     public void RegisterCrimeResolved() { SessionCrimesResolved++; }
@@ -172,8 +165,6 @@ public class MetaProgressionManager : MonoBehaviour
         if (floors > MaxFloorCountRecord) { MaxFloorCountRecord = floors; changed = true; }
         if (changed) SaveProgress();
     }
-
-    // --- ЛОГИКА СЮЖЕТНЫХ ЗАДАНИЙ ---
 
     public SavedQuestBranchEntry GetBranchState(string branchId)
     {
@@ -248,8 +239,6 @@ public class MetaProgressionManager : MonoBehaviour
                 return 0;
         }
     }
-
-    // Проверяет прогресс всех открытых веток и автоматически начисляет ОП при выполнении
     public void EvaluateAllQuests()
     {
         bool anyCompletedNow = false;
@@ -283,7 +272,6 @@ public class MetaProgressionManager : MonoBehaviour
             }
         }
     }
-    // Проверяет, выполнены ли ВСЕ открытые в текущем забеге задания
     public bool AreAllAvailableQuestsCompleted()
     {
         bool hasAnyActiveBranch = false;
@@ -293,23 +281,20 @@ public class MetaProgressionManager : MonoBehaviour
             if (!IsBranchUnlocked(branch)) continue;
 
             var state = GetBranchState(branch.branchId);
-            if (state.currentStageIndex >= branch.stages.Count) continue; // Ветка уже полностью пройдена до конца игры
+            if (state.currentStageIndex >= branch.stages.Count) continue;
 
             hasAnyActiveBranch = true;
             if (!state.isCompletedThisRun)
             {
-                return false; // Найдено хотя бы одно ещё не выполненное задание в текущем забеге
+                return false;
             }
         }
 
         return hasAnyActiveBranch;
     }
 
-    // --- ПЕРЕХОД В ПРЕСТИЖ И СБРОС СЕССИИ ---
-
     public void ExecutePrestigeTransition()
     {
-        // 1. Все выполненные в этом забеге ветки переключаем на следующую сюжетную главу
         foreach (var branch in questBranches)
         {
             var state = GetBranchState(branch.branchId);
@@ -319,15 +304,12 @@ public class MetaProgressionManager : MonoBehaviour
                 state.isCompletedThisRun = false;
             }
         }
-
-        // 2. Сбрасываем сессионные счётчики
         SessionFiresExtinguished = 0;
         SessionGasLeaksFixed = 0;
         SessionCrimesResolved = 0;
         SessionDronesShotDown = 0;
         SessionMaxWeldedSize = 1;
 
-        // 3. Обнуляем кошелёк и пассивный доход текущей башни
         if (GameManager.Instance != null)
         {
             GameManager.Instance.ResetSessionEconomy();
@@ -335,15 +317,11 @@ public class MetaProgressionManager : MonoBehaviour
 
         SaveProgress();
         if (RunSaveManager.Instance != null) RunSaveManager.Instance.ClearRunSave();
-
-        // 4. Загружаем сцену Престижа
         if (SceneTransitionManager.Instance != null)
             SceneTransitionManager.Instance.LoadSceneWithTransition("Prestige", SceneTransitionManager.TransitionStyle.PrestigeOuroboros);
         else
             SceneManager.LoadScene("Prestige");
     }
-
-    // Возврат из сцены Prestige обратно в строительство
     public void ReturnToGameScene()
     {
         SaveProgress();
@@ -352,8 +330,6 @@ public class MetaProgressionManager : MonoBehaviour
         else
             SceneManager.LoadScene("GameScene");
     }
-
-    // --- СОХРАНЕНИЕ И ЗАГРУЗКА (PlayerPrefs + JSON) ---
 
     public void SaveProgress()
     {
@@ -403,8 +379,6 @@ public class MetaProgressionManager : MonoBehaviour
             branchProgress[b.branchId] = b;
         }
     }
-
-    // Удобный метод для сброса сохранений при тестировании
     [ContextMenu("Сбросить весь прогресс Престижа")]
     public void WipeAllSaveData()
     {
@@ -437,11 +411,8 @@ public class MetaProgressionManager : MonoBehaviour
             }
         }
     }
-
-    // Применяет купленные в дереве Престижа перки к менеджерам основной сцены
     public void ApplyPurchasedUpgradesToGameScene()
     {
-        // 1. ЭКОНОМИКА (UpgradeManager)
         UpgradeManager upg = UnityEngine.Object.FindAnyObjectByType<UpgradeManager>();
         if (upg != null)
         {
@@ -462,8 +433,6 @@ public class MetaProgressionManager : MonoBehaviour
             int accountantStartLvl = GetUpgradeLevel("eco_accountant_start");
             if (accountantStartLvl > 0) upg.prestigeStartLevel = accountantStartLvl;
         }
-
-        // 2. СТРОИТЕЛЬСТВО И ЗАЩИТА
         TowerWeldManager weld = UnityEngine.Object.FindAnyObjectByType<TowerWeldManager>();
         if (weld != null)
         {
@@ -483,8 +452,6 @@ public class MetaProgressionManager : MonoBehaviour
             repair.prestigeMaxFloorLevelCap = Mathf.Min(10, 5 + floorCapBonus);
             repair.prestigeAntiAirUnlocked = GetUpgradeLevel("build_antiair") > 0;
         }
-
-        // 3. ЭКСТРЕННЫЕ СЛУЖБЫ (EmergencyServicesManager)
         EmergencyServicesManager ems = UnityEngine.Object.FindAnyObjectByType<EmergencyServicesManager>();
         if (ems != null)
         {
