@@ -11,17 +11,14 @@ public class UIFireRadar : MonoBehaviour
     [Header("Настройки зоны видимости камеры")]
     [Tooltip("Полувысота экрана в игровых метрах (для дефолтной камеры обычно 5.0)")]
     [SerializeField] private float viewHalfHeight = 5.0f;
-
-    // Кэш для координат целей телепортации
     private float topTargetFloorY;
     private float bottomTargetFloorY;
 
     private float scanTimer = 0f;
-    private const float SCAN_INTERVAL = 0.2f; // Сканируем башню 5 раз в секунду для WebGL оптимизации
+    private const float SCAN_INTERVAL = 0.2f;
 
     private void Start()
     {
-        // Базово выключаем индикаторы, пока ничего не горит
         if (topFireIndicator != null) topFireIndicator.SetActive(false);
         if (bottomFireIndicator != null) bottomFireIndicator.SetActive(false);
     }
@@ -94,8 +91,7 @@ public class UIFireRadar : MonoBehaviour
             UIManager.Instance.SetTopFireState(showTop);
         }
     }
-
-    // МЕТОД ДЛЯ КНОПКИ: Тап по верхнему индикатору огня
+    
     public void OnTopIndicatorClick()
     {
         if (CameraFollow.Instance != null)
@@ -105,7 +101,6 @@ public class UIFireRadar : MonoBehaviour
         }
     }
 
-    // МЕТОД ДЛЯ КНОПКИ: Тап по нижнему индикатору огня
     public void OnBottomIndicatorClick()
     {
         if (CameraFollow.Instance != null)
