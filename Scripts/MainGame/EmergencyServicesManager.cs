@@ -6,10 +6,9 @@ public class EmergencyServicesManager : MonoBehaviour
     public static EmergencyServicesManager Instance { get; private set; }
 
     [Header("Экономика Здания Экстренных Служб")]
-    [SerializeField] private double baseStationCost = 50000; // Цена покупки самого депо
-
+    [SerializeField] private double baseStationCost = 50000;
     [Header("Базовая стоимость Апгрейда Служб")]
-    [SerializeField] private double baseServiceUpgradeCost = 5000; // Старт ценников на пожарных/ЖКХ
+    [SerializeField] private double baseServiceUpgradeCost = 5000;
     [Header("Баланс Газовой службы и Полиции")]
     [SerializeField] private double baseGasUpgradeCost = 25000;
     [SerializeField] private float gasCostMultiplier = 5f;
@@ -42,24 +41,16 @@ public class EmergencyServicesManager : MonoBehaviour
     public int prestigeBonusStartLvlRepairDept = 0;
     public int prestigeBonusStartLvlGasDept = 0;
     public int prestigeBonusStartLvlPoliceDept = 0;
-
-    // Внутреннее состояние текущей игровой сессии
     private bool isStationPurchased = false;
-    private int fireDeptLevel = 0;   // Уровень МЧС (Пожарные)
-    private int repairDeptLevel = 0; // Уровень ЖКХ (Ремонтники)
-    private int policeDeptLevel = 0; // Задел под будущую Полицию
-    private int gasDeptLevel = 0;    // Задел под будущую Газовую службу
-
-    // Таймеры сборов и выездов по ТЗ
+    private int fireDeptLevel = 0;
+    private int repairDeptLevel = 0;
+    private int policeDeptLevel = 0;
+    private int gasDeptLevel = 0;
     private float fireReactionTimer = 0f;
     private float repairReactionTimer = 0f;
-    private const float FIRE_MAX_DELAY = 3.0f;   // 3 секунды на выезд МЧС
-    private const float REPAIR_MAX_DELAY = 2.0f; // 2 секунды на сборы ЖКХ
-
-    // Интервал тика обсчета авто-помощи (раз в секунду для WebGL оптимизации)
+    private const float FIRE_MAX_DELAY = 3.0f;
+    private const float REPAIR_MAX_DELAY = 2.0f;
     private const float TICK_INTERVAL = 1.0f;
-
-    // Свойства для безопасного чтения данных из UI/Магазина
     public bool IsStationPurchased => isStationPurchased;
     public int FireDeptLevel => fireDeptLevel;
     public int RepairDeptLevel => repairDeptLevel;
@@ -72,12 +63,10 @@ public class EmergencyServicesManager : MonoBehaviour
 
             if (fireDeptLevel <= 3)
             {
-                // Стандартная прогрессия х5 для уровней 0, 1, 2, 3 (макс 1000 * 125 = 125000)
                 calculatedBase = baseServiceUpgradeCost * Mathf.Pow(10f, fireDeptLevel);
             }
             else
             {
-                // Для 4 уровня и выше: берем зафиксированную базу 125к и умножаем на 2 в степени (уровень - 3)
                 calculatedBase = 5000000.0 * Mathf.Pow(2f, fireDeptLevel - 3);
             }
             return calculatedBase;
@@ -157,8 +146,6 @@ public class EmergencyServicesManager : MonoBehaviour
         ExecutePoliceDepartmentLogic(allFloors);
         ExecuteRepairDepartmentLogic(allFloors);
     }
-
-    // --- ЛОГИКА МЧС (ПОЖАРНЫЕ, ЗАДЕРЖКА 3 СЕК.) ---
     private void ExecuteFireDepartmentLogic(Floor[] allFloors)
     {
         if (fireDeptLevel <= 0) return;
@@ -203,8 +190,6 @@ public class EmergencyServicesManager : MonoBehaviour
             }
         }
     }
-
-    // --- ЛОГИКА ЖКХ (РЕМОНТНИКИ, ЗАДЕРЖКА 2 СЕК., ТАРИФ 1.0 КОИН ЗА 1 ХП) ---
     private void ExecuteRepairDepartmentLogic(Floor[] allFloors)
     {
         if (repairDeptLevel <= 0) return;
@@ -265,7 +250,6 @@ public class EmergencyServicesManager : MonoBehaviour
             }
         }
     }
-    // --- ЛОГИКА ГАЗОВОЙ СЛУЖБЫ (ЗАДЕРЖКА 2 СЕК., 6 СЕК. ДО ВЗРЫВА) ---
     private void ExecuteGasDepartmentLogic(Floor[] allFloors)
     {
         if (gasDeptLevel <= 0) return;
@@ -292,8 +276,6 @@ public class EmergencyServicesManager : MonoBehaviour
             gasReactionTimer += TICK_INTERVAL;
             return;
         }
-
-        // На 1-м уровне перекрывает 0.35 прогресса/сек (успевает закрыть за ~3 сек до взрыва)
         float totalGasFixPower = gasDeptLevel * 0.2f;
         float fixPerFloor = totalGasFixPower / leakingFloors.Count;
 
@@ -306,8 +288,6 @@ public class EmergencyServicesManager : MonoBehaviour
             }
         }
     }
-
-    // --- ЛОГИКА ПОЛИЦИИ (ЗАДЕРЖКА 2 СЕК., УСКОРЕНИЕ 60-СЕК. СЛЕДСТВИЯ) ---
     private void ExecutePoliceDepartmentLogic(Floor[] allFloors)
     {
         if (policeDeptLevel <= 0) return;
@@ -326,7 +306,6 @@ public class EmergencyServicesManager : MonoBehaviour
 
         foreach (Floor f in crimeFloors)
         {
-            // Показываем иконку полиции, только если на этаже сейчас не тушат пожар или газ
             if (!f.IsGasLeaking && !f.IsBurning)
             {
                 f.SetServiceWorkVisual(Floor.ServiceWorkType.Police);
@@ -338,9 +317,6 @@ public class EmergencyServicesManager : MonoBehaviour
             policeReactionTimer += TICK_INTERVAL;
             return;
         }
-
-        // Каждый уровень полиции удваивает скорость расследования (2^lvl), деля бонус между делами
-        // Так как 1 секунда и так тикает сама в Floor.Update(), полиция докидывает сверху (множитель - 1) сек.
         float speedMultiplier = Mathf.Pow(2f, policeDeptLevel);
         float extraSecondsTotal = Mathf.Max(0f, speedMultiplier - 1f);
         float extraSecondsPerFloor = extraSecondsTotal / crimeFloors.Count;
@@ -354,8 +330,6 @@ public class EmergencyServicesManager : MonoBehaviour
             }
         }
     }
-    // --- МЕТОДЫ ПОКУПКИ И АПГРЕЙДОВ ДЛЯ МАГАЗИНА ---
-
     public void BuyEmergencyStation()
     {
         if (!prestigeDepotUnlocked || isStationPurchased) return;
