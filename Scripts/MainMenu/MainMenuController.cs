@@ -10,8 +10,6 @@ public class MainMenuController : MonoBehaviour
     {
         if (webglQuitNoticePanel != null) webglQuitNoticePanel.SetActive(false);
     }
-
-    // 1. Кнопка "ИГРАТЬ"
     public void OnPlayButtonClicked()
     {
         if (SoundManager.Instance != null) SoundManager.Instance.PlayUIClick();
@@ -20,8 +18,6 @@ public class MainMenuController : MonoBehaviour
         else
             SceneManager.LoadScene("GameScene");
     }
-
-    // 2. Кнопка "НАСТРОЙКИ"
     public void OnSettingsButtonClicked()
     {
         if (UIManager.Instance != null)
@@ -29,8 +25,6 @@ public class MainMenuController : MonoBehaviour
             UIManager.Instance.ToggleSettingsPanel();
         }
     }
-
-    // 3. Кнопка "ВЫХОД"
     public void OnQuitButtonClicked()
     {
         if (SoundManager.Instance != null) SoundManager.Instance.PlayUIClick();
