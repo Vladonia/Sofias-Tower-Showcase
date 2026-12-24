@@ -22,9 +22,9 @@ public class MonetizationManager : MonoBehaviour
 
     [Header("Yandex Mobile Ads (Android)")]
     [Tooltip("Блок 1: для бустов в Магазине (x2 доход и моментальные коины)")]
-    [SerializeField] private string yandexRewardedAdUnitId = "R-M-20700379-1";
+    [SerializeField] private string yandexRewardedAdUnitId = "R-M-XXXXXXXX-X";
     [Tooltip("Блок 2: отдельный блок для шкалы VIP-сезона")]
-    [SerializeField] private string yandexVipRewardedAdUnitId = "R-M-20700379-2";
+    [SerializeField] private string yandexVipRewardedAdUnitId = "R-M-XXXXXXXX-X";
 
 #if UNITY_ANDROID && !UNITY_EDITOR
     private RewardedAdLoader shopAdLoader;
