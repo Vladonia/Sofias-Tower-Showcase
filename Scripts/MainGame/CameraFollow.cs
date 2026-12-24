@@ -3,9 +3,6 @@ using UnityEngine;
 public class CameraFollow : MonoBehaviour
 {
     public static CameraFollow Instance { get; private set; }
-
-    // Перечисление для режимов работы автоматики
-    // Расширяем режимы работы камеры
     private enum CameraMode { FollowCrane, FollowFloor, FollowDrone }
     private CameraMode currentMode = CameraMode.FollowCrane;
 
@@ -17,14 +14,14 @@ public class CameraFollow : MonoBehaviour
     [Header("Настройки ручного скролла")]
     [SerializeField] private float scrollSpeed = 0.01f;
     [Header("Настройки FOV и Тревоги")]
-    [SerializeField] private float defaultAuthSize = 5.0f; // Твой базовый FOV
-    [SerializeField] private float droneFocusAuthSize = 3.0f; // FOV при слежении
-    [SerializeField] private float fovChangeSpeed = 2.0f; // Скорость изменения размера экрана
+    [SerializeField] private float defaultAuthSize = 5.0f;
+    [SerializeField] private float droneFocusAuthSize = 3.0f;
+    [SerializeField] private float fovChangeSpeed = 2.0f;
 
     public bool isDroneTrackingEnabled = true;
 
-    private Transform targetDroneTransform; // Ссылка на летящий дрон Грюндекс
-    private float savedCameraYBeforeAlarm;   // Сюда сохраняем позицию возврата
+    private Transform targetDroneTransform;
+    private float savedCameraYBeforeAlarm;
     private Camera camComponent;
 
     private float shakeDuration = 0f;
@@ -37,26 +34,19 @@ public class CameraFollow : MonoBehaviour
 
     private Vector2 lastPointerPosition;
     private Transform spawnPointTransform;
-
-    // Публичное свойство для корутины в TowerBuilder
     public bool IsProgramMoving => isProgramMoving;
-
-    // Проверяем долет до цели на основе ЖИВОЙ координаты крана
     public bool IsAtTarget => spawnPointTransform != null && Mathf.Abs(transform.position.y - GetCraneTargetY()) < 0.1f;
-
-    // Кнопка активна, если кран скрылся вверху экрана
     public bool IsTargetUpperThanView => spawnPointTransform != null && (spawnPointTransform.position.y - craneYOffset) - transform.position.y > 3.0f;
 
     private void Awake()
     {
         if (Instance == null) Instance = this;
-        camComponent = GetComponent<Camera>(); // Кэшируем саму камеру для изменения Size
+        camComponent = GetComponent<Camera>();
     }
 
     private void Start()
     {
         isDroneTrackingEnabled = PlayerPrefs.GetInt("Game_DroneTracking", 1) == 1;
-        // Ищем объект SpawnPoint на сцене
         GameObject spawnPointObj = GameObject.Find("SpawnPoint");
         if (spawnPointObj != null)
         {
@@ -67,8 +57,6 @@ public class CameraFollow : MonoBehaviour
         {
             Debug.LogError("КРИТИЧЕСКАЯ ОШИБКА: Объект с именем 'SpawnPoint' не найден на сцене! Проверь имя в Hierarchy.");
         }
-
-        // ЖЕСТКИЙ ФИКС СТАРТА: Проверяем, есть ли уже размещенные этажи
         Floor[] allFloors = Object.FindFirstObjectByType<Floor>() != null
             ? Object.FindObjectsByType<Floor>(FindObjectsSortMode.None)
             : System.Array.Empty<Floor>();
@@ -82,11 +70,7 @@ public class CameraFollow : MonoBehaviour
                 break;
             }
         }
-
-        // Если игра только началась и этажей нет — жестко ставим -2.5f. Иначе — берем позицию крана.
         targetY = hasPlacedFloors ? GetCraneTargetY() : minHeight;
-
-        // Мгновенно телепортируем камеру в правильную стартовую точку
         transform.position = new Vector3(0f, targetY, transform.position.z);
     }
 
@@ -97,7 +81,6 @@ public class CameraFollow : MonoBehaviour
 
     private void HandleManualScrollNewInput()
     {
-        // ЖЕСТКАЯ БЛОКИРОВКА: Если камера следит за дроном — ручной скролл полностью парализован!
         if (currentMode == CameraMode.FollowDrone)
         {
             isManualControlling = false;
@@ -160,22 +143,18 @@ public class CameraFollow : MonoBehaviour
 
         float craneTargetY = GetCraneTargetY();
         float maxScrollHeight = craneTargetY + 3f;
-
-        // --- УПРАВЛЕНИЕ FOV (SIZE) КАМЕРЫ ПО ТЗ ---
         float targetSize = (currentMode == CameraMode.FollowDrone) ? droneFocusAuthSize : defaultAuthSize;
         camComponent.orthographicSize = Mathf.MoveTowards(camComponent.orthographicSize, targetSize, fovChangeSpeed * Time.deltaTime);
 
         if (isManualControlling)
         {
             targetY = Mathf.Clamp(targetY, minHeight, maxScrollHeight);
-            ApplyPositionWithShake(0f, targetY); // В ручном режиме X всегда центрирован в 0
+            ApplyPositionWithShake(0f, targetY);
             return;
         }
-
-        // АВТОМАТИКА КАМЕРЫ
         if (isProgramMoving)
         {
-            float targetX = 0f; // Базово камера центрирована по оси башни
+            float targetX = 0f;
 
             if (currentMode == CameraMode.FollowCrane)
             {
@@ -183,19 +162,14 @@ public class CameraFollow : MonoBehaviour
             }
             else if (currentMode == CameraMode.FollowDrone)
             {
-                // КИНЕМАТОГРАФИЧНЫЙ ФОКУС ПО X И Y С ЖЕСТКИМ МАТЕМАТИЧЕСКИМ ФИКСОМ ОБГОНА
                 if (targetDroneTransform != null)
                 {
-                    // ИСПРАВЛЕНИЕ БАГА №2: Запрашиваем у дрона направление полета
                     int droneDir = 1;
                     GryundexDrone droneScript = targetDroneTransform.GetComponent<GryundexDrone>();
                     if (droneScript != null)
                     {
                         droneDir = droneScript.FlightDirection;
                     }
-
-                    // Если летит слева (droneDir = 1), камера бежала впереди, компенсируем сдвигом влево (-2.742f)
-                    // Если летит справа (droneDir = -1), компенсируем сдвигом вправо (+2.742f)
                     float xOffsetFix = 2.178f * droneDir;
 
                     targetX = targetDroneTransform.position.x + xOffsetFix;
@@ -207,36 +181,27 @@ public class CameraFollow : MonoBehaviour
                     return;
                 }
             }
-
-            // Ограничиваем Y для всех режимов, кроме дрона (дрону можно улетать выше/ниже границ башни)
             float clampedTargetY = (currentMode == CameraMode.FollowDrone) ? targetY : Mathf.Clamp(targetY, minHeight, maxScrollHeight);
             
             float distance = Vector2.Distance(new Vector2(transform.position.x, transform.position.y), new Vector2(targetX, clampedTargetY));
             float currentSmoothSpeed = Mathf.Lerp(baseSmoothSpeed, maxSmoothSpeed, distance / 10f);
-
-            // Плавный интерполяционный долет по обеим осям на лету
             float smoothedX = Mathf.Lerp(transform.position.x, targetX, currentSmoothSpeed * Time.deltaTime);
             float smoothedY = Mathf.Lerp(transform.position.y, clampedTargetY, currentSmoothSpeed * Time.deltaTime);
-
-            // Микроснап на месте
             if (distance < 0.02f)
             {
                 smoothedX = targetX;
                 smoothedY = clampedTargetY;
-                if (currentMode != CameraMode.FollowDrone) isProgramMoving = false; // Дрон трекается непрерывно
+                if (currentMode != CameraMode.FollowDrone) isProgramMoving = false;
             }
 
             ApplyPositionWithShake(smoothedX, smoothedY);
         }
         else
         {
-            // Возвращаем X в ноль, если автоматика отключилась
             float smoothedX = Mathf.Lerp(transform.position.x, 0f, baseSmoothSpeed * Time.deltaTime);
             ApplyPositionWithShake(smoothedX, transform.position.y);
         }
     }
-
-    // Рассчитывает чистый Y камеры строго на основе живой позиции крана
     public float GetCraneTargetY()
     {
         if (spawnPointTransform != null)
@@ -245,19 +210,15 @@ public class CameraFollow : MonoBehaviour
         }
         return 0f;
     }
-
-    // Включает слежение за краном (при покупке, клике кнопки "Вверх" или падении блоков)
     public void GoToTop()
     {
         currentMode = CameraMode.FollowCrane;
         isProgramMoving = true;
     }
-
-    // --- НОВЫЙ МЕТОД: ПЛАВНОЕ ЦЕНТРИРОВАНИЕ НА ВЫБРАННОМ ЭТАЖЕ ---
     public void FocusOnFloor(float floorWorldY)
     {
         currentMode = CameraMode.FollowFloor;
-        targetY = floorWorldY; // Выставляем целевую координату центра этажа
+        targetY = floorWorldY;
         isProgramMoving = true;
     }
 
@@ -280,27 +241,22 @@ public class CameraFollow : MonoBehaviour
         shakeDuration = duration;
         shakeMagnitude = magnitude;
     }
-    // ПУБЛИЧНЫЙ МЕТОД: Включает кинематографичный фокус на БПЛА
     public void StartDroneTracking(Transform droneTransform)
     {
-        if (!isDroneTrackingEnabled) return; // Если режим выключен чекбоксом — игнорируем фокус
-
-        // Запоминаем, где была камера игрока до сирены тревоги
+        if (!isDroneTrackingEnabled) return;
         savedCameraYBeforeAlarm = transform.position.y;
 
         targetDroneTransform = droneTransform;
         currentMode = CameraMode.FollowDrone;
         isProgramMoving = true;
     }
-
-    // ПУБЛИЧНЫЙ МЕТОД: Возвращает камеру обратно на законное место башни
     public void StopDroneTracking()
     {
         if (currentMode != CameraMode.FollowDrone) return;
 
         targetDroneTransform = null;
-        currentMode = CameraMode.FollowFloor; // Переводим в стейт возврата по Y
-        targetY = savedCameraYBeforeAlarm;     // Целимся в сохраненную точку
+        currentMode = CameraMode.FollowFloor;
+        targetY = savedCameraYBeforeAlarm;
         isProgramMoving = true;
     }
 }
