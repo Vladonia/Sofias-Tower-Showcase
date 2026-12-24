@@ -9,15 +9,15 @@ public class SceneTransitionManager : MonoBehaviour
 
     public enum TransitionStyle
     {
-        PrestigeOuroboros, // Уроборос (переход в Prestige)
-        ConstructionBlocks,// Фундамент и 3 падающих этажа (переход в GameScene)
-        MainMenuReturn     // Заголовок "SOFIA'S TOWER" и 3 кружка (возврат в MainMenu)
+        PrestigeOuroboros, 
+        ConstructionBlocks,
+        MainMenuReturn     
     }
 
     [Header("Цвета тем (Солидный фон шторки)")]
-    [SerializeField] private Color lightThemeColor = new Color(0.961f, 0.941f, 0.863f, 1f); // #F5F0DC
-    [SerializeField] private Color darkThemeColor = new Color(0.090f, 0.090f, 0.090f, 1f);  // #171717
-    [SerializeField] private Color accentOrangeColor = new Color(0.941f, 0.267f, 0.180f, 1f); // #F0442E
+    [SerializeField] private Color lightThemeColor = new Color(0.961f, 0.941f, 0.863f, 1f); 
+    [SerializeField] private Color darkThemeColor = new Color(0.090f, 0.090f, 0.090f, 1f); 
+    [SerializeField] private Color accentOrangeColor = new Color(0.941f, 0.267f, 0.180f, 1f); 
 
     [Header("Анимация 1: Уроборос (Переход в Престиж)")]
     [SerializeField] private GameObject ouroborosContainer;
@@ -33,7 +33,7 @@ public class SceneTransitionManager : MonoBehaviour
 
     [Header("Анимация 3: Возврат в Главное меню (SOFIA'S TOWER + 3 кружка)")]
     [SerializeField] private GameObject mainMenuReturnContainer;
-    [SerializeField] private Image[] loadingDotsImages; // 3 кружка слева направо
+    [SerializeField] private Image[] loadingDotsImages; 
 
     [Header("Тайминги перехода")]
     [SerializeField] private float irisCloseDuration = 0.65f;
@@ -203,7 +203,6 @@ public class SceneTransitionManager : MonoBehaviour
 
         if (irisMaskImage != null) irisMaskImage.raycastTarget = true;
 
-        // 1. Сужение круга с краёв экрана к центру + набор солидного цвета темы
         float t = 0f;
         while (t != 1f)
         {
@@ -222,7 +221,6 @@ public class SceneTransitionManager : MonoBehaviour
             if (targetOuroboros != null) ouroborosImage.sprite = targetOuroboros;
         }
 
-        // 2. Включаем нужную анимацию загрузки
         if (ouroborosContainer != null) ouroborosContainer.SetActive(style == TransitionStyle.PrestigeOuroboros);
         if (constructionContainer != null) constructionContainer.SetActive(style == TransitionStyle.ConstructionBlocks);
         if (mainMenuReturnContainer != null) mainMenuReturnContainer.SetActive(style == TransitionStyle.MainMenuReturn);
@@ -247,7 +245,6 @@ public class SceneTransitionManager : MonoBehaviour
             }
         }
 
-        // 3. Асинхронная загрузка сцены
         float shownTimer = 0f;
         AsyncOperation op = SceneManager.LoadSceneAsync(targetSceneName);
         op.allowSceneActivation = false;
@@ -264,7 +261,6 @@ public class SceneTransitionManager : MonoBehaviour
             yield return null;
         }
 
-        // 4. Скрываем анимацию загрузки
         if (loaderContentGroup != null)
         {
             float fade = 1f;
@@ -285,7 +281,6 @@ public class SceneTransitionManager : MonoBehaviour
         if (constructionContainer != null) constructionContainer.SetActive(false);
         if (mainMenuReturnContainer != null) mainMenuReturnContainer.SetActive(false);
 
-        // 5. Обратное расширение круга
         t = 0f;
         while (t != 1f)
         {
@@ -302,24 +297,20 @@ public class SceneTransitionManager : MonoBehaviour
         isTransitioning = false;
     }
 
-    // Зацикленная окраска 3 кружков под заголовком "SOFIA'S TOWER" в #F0442E
     private IEnumerator MainMenuDotsLoopRoutine(bool isDark)
     {
         if (loadingDotsImages == null || loadingDotsImages.Length == 0) yield break;
 
-        // На светлой теме (#F5F0DC) базовый кружок тёмный (#171717), на тёмной теме (#171717) — светлый (#F5F0DC)
         Color baseDotColor = isDark ? lightThemeColor : darkThemeColor;
 
         while (true)
         {
-            // Шаг 0: все 3 кружка в базовом цвете
             for (int i = 0; i != loadingDotsImages.Length; i++)
             {
                 if (loadingDotsImages[i] != null) loadingDotsImages[i].color = baseDotColor;
             }
             yield return new WaitForSecondsRealtime(0.25f);
 
-            // Шаги 1..3: по очереди закрашиваем 1-й, затем 1+2, затем все 3 в #F0442E
             for (int activeCount = 1; activeCount != loadingDotsImages.Length + 1; activeCount++)
             {
                 for (int i = 0; i != loadingDotsImages.Length; i++)
