@@ -6,11 +6,11 @@ public class UIAlarmManager : MonoBehaviour
     public static UIAlarmManager Instance { get; private set; }
 
     [Header("Единый Баннер Тревоги (Смена спрайта)")]
-    [SerializeField] private GameObject alarmBannerPanel;       // Общий объект плашки тревоги
-    [SerializeField] private Image alarmBannerImage;            // Компонент Image на этой плашке
-    [SerializeField] private Sprite airAlarmSprite;             // Спрайт "Внимание! Налет БПЛА!"
-    [SerializeField] private Sprite gasAlarmSprite;             // Спрайт "Внимание! Утечка газа!"
-    [SerializeField] private GameObject exitTrackingButton;     // Кнопка "Выйти из режима наблюдения"
+    [SerializeField] private GameObject alarmBannerPanel;
+    [SerializeField] private Image alarmBannerImage;
+    [SerializeField] private Sprite airAlarmSprite;
+    [SerializeField] private Sprite gasAlarmSprite;
+    [SerializeField] private GameObject exitTrackingButton;
 
     [Header("Новая Система Слоев (Оптимизация WebGL)")]
     [Tooltip("Повесь компонент Canvas Group на родительский объект всего игрового UI и перетащи сюда")]
@@ -40,7 +40,6 @@ public class UIAlarmManager : MonoBehaviour
 
     private void Update()
     {
-        // Страховка от зависания плашки БПЛА при волнах дронов и прыжках камеры на газ/башню
         if (isAirAlarmActive)
         {
             droneCheckTimer += Time.deltaTime;
@@ -51,8 +50,6 @@ public class UIAlarmManager : MonoBehaviour
             }
         }
     }
-
-    // Проверяет, остался ли в небе хотя бы один активный дрон, представляющий угрозу башне
     public void VerifyActiveAirThreats()
     {
         GryundexDrone[] drones = Object.FindObjectsByType<GryundexDrone>(FindObjectsSortMode.None);
@@ -82,7 +79,6 @@ public class UIAlarmManager : MonoBehaviour
 
         if (hasAnyAlarm && alarmBannerImage != null)
         {
-            // Приоритет на газ (так как на него всего 6 секунд), если газа нет — ставим БПЛА
             if (isGasAlarmActive && gasAlarmSprite != null)
             {
                 alarmBannerImage.sprite = gasAlarmSprite;
@@ -117,8 +113,7 @@ public class UIAlarmManager : MonoBehaviour
             SetGameplayUIState(true);
         }
     }
-
-    // Полная зачистка и безопасный возврат к нормальной жизни
+    
     public void DeactivateAirAlarm()
     {
         isAirAlarmActive = false;
@@ -140,7 +135,6 @@ public class UIAlarmManager : MonoBehaviour
         UpdateAlarmBannerVisual();
     }
 
-    // КНОПКА UI: Ручной выход из режима слежения по нажатию игрока
     public void OnManualExitButtonClick()
     {
         if (CameraFollow.Instance != null)
