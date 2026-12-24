@@ -17,41 +17,40 @@ public class SoundManager : MonoBehaviour
 
     [Header("1. Плейлисты Музыки (День 6 / Ночь 6 / Престиж 1)")]
     [SerializeField] private SoundEntry mainMenuMusicTrack;
-    [SerializeField] private SoundEntry[] dayPlaylist;       // 6 дневных треков (по кругу)
-    [SerializeField] private SoundEntry[] nightPlaylist;     // 6 ночных треков (по кругу)
-    [SerializeField] private SoundEntry prestigeMusicTrack;  // 14-минутный трек для сцены Prestige (Loop)
+    [SerializeField] private SoundEntry[] dayPlaylist;       
+    [SerializeField] private SoundEntry[] nightPlaylist;     
+    [SerializeField] private SoundEntry prestigeMusicTrack;  
 
     [Header("2. Канал Интерфейса (UI и Экономика)")]
-    [SerializeField] private SoundEntry uiClick;           // Клик UI (с вариацией тона)
-    [SerializeField] private SoundEntry farmClick;         // Клик Фарма
-    [SerializeField] private SoundEntry coinSound;         // Монетка
-    [SerializeField] private SoundEntry purchaseSound;     // Покупка (с вариацией тона)
-    [SerializeField] private SoundEntry questComplete;     // Выполнение квеста
+    [SerializeField] private SoundEntry uiClick;           
+    [SerializeField] private SoundEntry farmClick;         
+    [SerializeField] private SoundEntry coinSound;         
+    [SerializeField] private SoundEntry purchaseSound;     
+    [SerializeField] private SoundEntry questComplete;
 
     [Header("3. Канал Мира — Строительство и Ремонт")]
-    [SerializeField] private SoundEntry floorDrop;         // Падение этажа
-    [SerializeField] private SoundEntry weldFloors;        // Скрепка этажей
-    [SerializeField] private SoundEntry alignTower;        // Выравнивание башни
-    [SerializeField] private SoundEntry[] repairFloorCycle;// Починка этажа 1, 2, 3 (строгий цикл)
-    [SerializeField] private SoundEntry extinguishFire;    // Тушение пожара
-    [SerializeField] private SoundEntry[] gasValveCycle;   // Закрытие вентиля 1, 2, 3 (строгий цикл)
+    [SerializeField] private SoundEntry floorDrop;         
+    [SerializeField] private SoundEntry weldFloors;        
+    [SerializeField] private SoundEntry alignTower;        
+    [SerializeField] private SoundEntry[] repairFloorCycle;
+    [SerializeField] private SoundEntry extinguishFire;    
+    [SerializeField] private SoundEntry[] gasValveCycle;   
 
     [Header("4. Канал Мира — Катастрофы и Взрывы")]
-    [SerializeField] private SoundEntry[] floorExplosions; // Взрыв этажа 1, 2 (рандом)
-    [SerializeField] private SoundEntry gasExplosion;      // Взрыв газа
-    [SerializeField] private SoundEntry droneExplosion;    // Взрыв дрона
-    [SerializeField] private SoundEntry lightningStrike;   // Удар молнии
-    [SerializeField] private SoundEntry earthquake;        // Землетрясение (1с разгон -> 1с спад)
-
+    [SerializeField] private SoundEntry[] floorExplosions; 
+    [SerializeField] private SoundEntry gasExplosion;      
+    [SerializeField] private SoundEntry droneExplosion;    
+    [SerializeField] private SoundEntry lightningStrike;   
+    [SerializeField] private SoundEntry earthquake;       
     [Header("5. Сигнализации (Loop / Кроссфейд)")]
-    [SerializeField] private SoundEntry airAlarm;          // Воздушная тревога (кроссфейд за 1с до конца)
-    [SerializeField] private SoundEntry gasAlarmLoop;      // Газовая сигнализация (Loop)
-    [SerializeField] private SoundEntry fireAlarmLoop;     // Пожарная сигнализация (Loop)
+    [SerializeField] private SoundEntry airAlarm;          
+    [SerializeField] private SoundEntry gasAlarmLoop;      
+    [SerializeField] private SoundEntry fireAlarmLoop;     
 
     [Header("6. Локальные звуки объектов")]
-    public SoundEntry floorBurningLoop;                    // Горение этажа (локальный Loop)
-    public SoundEntry antiAirShot;                         // Выстрел ЗУ-23-2 (акустический залп + эхо)
-    public SoundEntry droneFlightSound;                    // Полёт дрона (локальный)
+    public SoundEntry floorBurningLoop;                    
+    public SoundEntry antiAirShot;                         
+    public SoundEntry droneFlightSound;                    
 
     private AudioSource musicSource;
     private AudioSource uiSource;
@@ -70,7 +69,6 @@ public class SoundManager : MonoBehaviour
     private int repairCycleIndex = 0;
     private Dictionary<AudioClip, float> lastPlayTimes = new Dictionary<AudioClip, float>();
 
-    // Управление дневным/ночным плейлистом с 1-секундными фейдами
     private int dayTrackIdx = 0;
     private int nightTrackIdx = 0;
     private bool hasStartedDayPlaylist = false;
@@ -82,7 +80,6 @@ public class SoundManager : MonoBehaviour
     private bool isMusicTransitioning = false;
     private float musicFadeMultiplier = 0f;
 
-    // Приглушение музыки до 25% во время громких катастроф (Дакинг)
     private float currentDuckMultiplier = 1.0f;
     private float explosionDuckTimer = 0f;
     private float worldFadeOutMultiplier = 1.0f;
@@ -182,7 +179,6 @@ public class SoundManager : MonoBehaviour
         float uiStep = Mathf.Clamp(PlayerPrefs.GetFloat(UI_VOL_KEY, 5f), 0f, 10f);
         float worldStep = Mathf.Clamp(PlayerPrefs.GetFloat(WORLD_VOL_KEY, 5f), 0f, 10f);
 
-        // Делим на 10f: на шаге 5 (50%) = 0.5f, на шаге 10 (100%) = 1.0f (без обрезки в AudioSource.volume!)
         MusicVolume = musicStep / 10f;
         UIVolume = uiStep / 5f;
         WorldVolume = worldStep / 5f;
@@ -222,7 +218,6 @@ public class SoundManager : MonoBehaviour
             explosionDuckTimer -= Time.deltaTime;
         }
 
-        // Проверяем все активные громкие катастрофы, имеющие звук
         bool hasLoudDisaster =
             isAirAlarmRunning ||
             (gasAlarmSource != null && gasAlarmSource.isPlaying) ||
@@ -231,7 +226,6 @@ public class SoundManager : MonoBehaviour
             (explosionDuckTimer > 0f);
 
         float targetDuck = hasLoudDisaster ? 0.25f : 1.0f;
-        // Плавное приглушение за 0.35 сек и возврат за 0.8 сек
         float speed = hasLoudDisaster ? (1f / 0.35f) : (1f / 0.8f);
         currentDuckMultiplier = Mathf.MoveTowards(currentDuckMultiplier, targetDuck, speed * Time.deltaTime);
     }
@@ -272,7 +266,6 @@ public class SoundManager : MonoBehaviour
             return;
         }
 
-        // Главная игровая сцена (GameScene)
         bool isDay = DisasterManager.Instance != null ? DisasterManager.Instance.IsDaytime : true;
         lastKnownIsDay = isDay;
         waitingForNextTimeOfDay = false;
@@ -293,7 +286,6 @@ public class SoundManager : MonoBehaviour
         bool currentIsDay = DisasterManager.Instance != null ? DisasterManager.Instance.IsDaytime : true;
         float secondsLeftInPhase = DisasterManager.Instance != null ? DisasterManager.Instance.SecondsUntilDayNightSwitch : 999f;
 
-        // 1. Наступила смена дня на ночь или ночи на день (День 1 -> Ночь 1 -> День 2 -> Ночь 2...)
         if (currentIsDay != lastKnownIsDay)
         {
             lastKnownIsDay = currentIsDay;
@@ -307,7 +299,6 @@ public class SoundManager : MonoBehaviour
             return;
         }
 
-        // 2. Если трек сейчас играет — контролируем 1-секундное затухание в конце файла или перед сменой дня/ночи
         if (musicSource.isPlaying && !isMusicTransitioning && musicSource.clip != null)
         {
             float remainingClipTime = musicSource.clip.length - musicSource.time;
@@ -322,7 +313,6 @@ public class SoundManager : MonoBehaviour
             }
         }
 
-        // 3. Текущий трек закончился
         if (!musicSource.isPlaying && !isMusicTransitioning && !waitingForNextTimeOfDay)
         {
             if (secondsLeftInPhase < 30.0f)
@@ -339,7 +329,6 @@ public class SoundManager : MonoBehaviour
         }
     }
 
-    // Гарантирует строгий порядок: 1-й день -> 1-я ночь -> 2-й день -> 2-я ночь -> ... -> 6-й -> 1-й
     private SoundEntry GetNextEntryForTimeOfDay(bool isDay)
     {
         if (isDay)
@@ -382,7 +371,6 @@ public class SoundManager : MonoBehaviour
     {
         isMusicTransitioning = true;
 
-        // 1. Если старый трек ещё звучит — плавно глушим его за 1 секунду с текущей громкости до 0
         if (fadeOutFirst && musicSource.isPlaying && musicFadeMultiplier > 0.01f)
         {
             while (musicFadeMultiplier > 0.001f)
@@ -401,7 +389,6 @@ public class SoundManager : MonoBehaviour
         musicSource.time = 0f;
         musicSource.Play();
 
-        // 2. Плавно разгоняем новый трек за 1.0 секунду с 0 до 1
         while (musicFadeMultiplier < 0.999f)
         {
             musicFadeMultiplier = Mathf.MoveTowards(musicFadeMultiplier, 1f, Time.unscaledDeltaTime / 1.0f);
@@ -462,14 +449,12 @@ public class SoundManager : MonoBehaviour
         src.Play();
     }
 
-    // --- ИНТЕРФЕЙС ---
     public void PlayUIClick() => PlayUIEntry(uiClick, 0.03f, true);
     public void PlayFarmClick() => PlayUIEntry(farmClick, 0.04f, true);
     public void PlayCoin() => PlayUIEntry(coinSound, 0.05f, true);
     public void PlayPurchase() => PlayUIEntry(purchaseSound, 0.04f, true);
     public void PlayQuestComplete() => PlayUIEntry(questComplete, 0.2f, false);
 
-    // --- СТРОИТЕЛЬСТВО И РЕМОНТ ---
     public void PlayFloorDrop() => PlayWorldEntry(floorDrop, 0.06f, true);
     public void PlayWeld() => PlayWorldEntry(weldFloors, 0.1f, false);
     public void PlayAlignTower() => PlayWorldEntry(alignTower, 0.1f, false);
@@ -501,7 +486,6 @@ public class SoundManager : MonoBehaviour
         PlayWorldEntry(currentEntry, 0.03f, false);
     }
 
-    // --- ВЗРЫВЫ И КАТАСТРОФЫ (приглушают музыку до 25%) ---
     public void PlayFloorExplosion()
     {
         if (floorExplosions == null || floorExplosions.Length == 0) return;
@@ -577,7 +561,6 @@ public class SoundManager : MonoBehaviour
         src.loop = false;
     }
 
-    // --- ВОЗДУШНАЯ ТРЕВОГА ---
     public void SetAirAlarmAudioState(bool active)
     {
         if (active)
@@ -644,7 +627,6 @@ public class SoundManager : MonoBehaviour
         airAlarmCoroutine = null;
     }
 
-    // --- СИГНАЛИЗАЦИИ ГАЗА И ПОЖАРА ---
     public void SetGasAlarmLoop(bool active) => ToggleLoopChannel(gasAlarmSource, gasAlarmLoop, active);
     public void SetFireAlarmLoop(bool active) => ToggleLoopChannel(fireAlarmSource, fireAlarmLoop, active);
 
@@ -663,7 +645,6 @@ public class SoundManager : MonoBehaviour
             if (src.isPlaying) src.Stop();
         }
     }
-    // Плавное затухание всех сирен и звуков мира за 1 секунду во время заставки перехода
     public void FadeOutAndStopAllWorldLoops(float duration = 1.0f)
     {
         if (worldFadeRoutine != null) StopCoroutine(worldFadeRoutine);
