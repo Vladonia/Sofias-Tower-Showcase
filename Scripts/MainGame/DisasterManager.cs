@@ -26,18 +26,18 @@ public class DisasterManager : MonoBehaviour
 
     [Header("Управление Днем и Ночью (Global Light 2D)")]
     [SerializeField] private UnityEngine.Rendering.Universal.Light2D skyFlashLight;
-    [SerializeField] private float dayNightCycleSpeed = 0.02f;  // Скорость смены дня и ночи
-    [SerializeField] private float minNightIntensity = 0.01f;  // Яркость солнца ночью
-    [SerializeField] private float maxDayIntensity = 1.0f;     // Яркость солнца днем
+    [SerializeField] private float dayNightCycleSpeed = 0.02f;
+    [SerializeField] private float minNightIntensity = 0.01f;
+    [SerializeField] private float maxDayIntensity = 1.0f;
 
     [Header("Управление Многослойным Фоном")]
-    [SerializeField] private SpriteRenderer mountainsBackground; // Спрайт гор (слой №1)
-    [SerializeField] private SpriteRenderer starsBackground;     // Спрайт звёзд (слой №3)
+    [SerializeField] private SpriteRenderer mountainsBackground;
+    [SerializeField] private SpriteRenderer starsBackground;
 
     [Header("Настройки Вспышки Молнии")]
     [SerializeField] private Material lightningMaterial;
-    [SerializeField] private float lightFadeSpeed = 8f;        // Скорость затухания вспышки молнии
-    [SerializeField] private float peakLightIntensity = 4f;    // Пиковая яркость вспышки молнии
+    [SerializeField] private float lightFadeSpeed = 8f;
+    [SerializeField] private float peakLightIntensity = 4f;
     [Header("Настройки Катастрофы: БПЛА Грюндекс")]
     [SerializeField] private GryundexDrone gryundexDronePrefab;
     [Header("Параллельные Угрозы (Газ и Криминал)")]
@@ -45,12 +45,10 @@ public class DisasterManager : MonoBehaviour
     [SerializeField] private float timeEveryDisasters = 20f;
     private float specialDisasterTimer;
     private float everydisasterTimer;
-
-    // Внутренние переменные времени и состояний
     private float cycleTimer = 0f;
     private float currentBaseIntensity = 1f;
     private bool isLightningFading = false;
-    private float currentLerpTime = 1f; // Сохраняем фазу суток для управления эффектами фона
+    private float currentLerpTime = 1f;
 
     private void Awake()
     {
@@ -66,47 +64,35 @@ public class DisasterManager : MonoBehaviour
 
     private void Update()
     {
-        // 1. РАСЧЕТ ЦИКЛА ДНЯ И НОЧИ (Непрерывное движение по синусоиде)
         if (!isLightningFading)
         {
             cycleTimer += dayNightCycleSpeed * Time.deltaTime;
-            // Переводим синусоиду из (-1, 1) в диапазон (0, 1). 1 = День, 0 = Ночь
             currentLerpTime = (Mathf.Sin(cycleTimer) + 1f) / 2f;
-
-            // Плавно качаем базовый свет
             currentBaseIntensity = Mathf.Lerp(minNightIntensity, maxDayIntensity, currentLerpTime);
 
             if (skyFlashLight != null)
             {
                 skyFlashLight.intensity = currentBaseIntensity;
             }
-
-            // Обновляем визуал слоёв неба по твоим параметрам
             UpdateBackgroundLayers(currentLerpTime);
         }
         else
         {
-            // 2. ЛОГИКА ПЛАВНОГО ЗАТУХАНИЯ КРАСОЧНОЙ ВСПЫШКИ МОЛНИИ
             if (skyFlashLight != null)
             {
                 skyFlashLight.intensity -= lightFadeSpeed * Time.deltaTime;
-
-                // Во время затухания молнии плавно возвращаем фон из ослепительного состояния в суточное
                 float lightningWeight = Mathf.InverseLerp(currentBaseIntensity, peakLightIntensity, skyFlashLight.intensity);
-                // Смешиваем текущую суточную фазу фона со вспышкой молнии
                 float dynamicLerpFactor = Mathf.Lerp(currentLerpTime, 1.0f, lightningWeight);
                 UpdateBackgroundLayers(dynamicLerpFactor);
 
                 if (skyFlashLight.intensity <= currentBaseIntensity)
                 {
                     skyFlashLight.intensity = currentBaseIntensity;
-                    isLightningFading = false; // Возвращаем бразды правления суточному циклу!
+                    isLightningFading = false;
                     Debug.Log("Грозовой фронт ушел. Суточный цикл дня и ночи возобновлен.");
                 }
             }
         }
-
-        // 3. Таймер катастроф
         if (HasPlacedFloors())
         {
             everydisasterTimer -= Time.deltaTime;
@@ -129,12 +115,8 @@ public class DisasterManager : MonoBehaviour
             }
         }
     }
-
-    // ТВОЯ АХУЕННАЯ ЛОГИКА ДИНАМИЧЕСКИХ СЛОЕВ ФОНА
     private void UpdateBackgroundLayers(float lerpFactor)
     {
-        // --- 1. УПРАВЛЕНИЕ ЦВЕТОМ ГОР ---
-        // Днём параметры цвета = 207/255 (0.81f), Ночью = 90/255 (0.35f)
         if (mountainsBackground != null)
         {
             float dayColorVal = 207f / 255f;
@@ -142,12 +124,9 @@ public class DisasterManager : MonoBehaviour
             float dynamicGray = Mathf.Lerp(nightColorVal, dayColorVal, lerpFactor);
             mountainsBackground.color = new Color(dynamicGray, dynamicGray, dynamicGray, 1f);
         }
-
-        // --- 2. УПРАВЛЕНИЕ ПРОЗРАЧНОСТЬЮ ЗВЁЗД ---
-        // Днём прозрачность = 0, Ночью = 255/255 (1.0f). Настройки инвертированы (1 - lerpFactor)
         if (starsBackground != null)
         {
-            float dynamicAlpha = Mathf.Lerp(1f, 0f, lerpFactor); // 1.0 ночью, 0.0 днем
+            float dynamicAlpha = Mathf.Lerp(1f, 0f, lerpFactor);
             Color starsColor = starsBackground.color;
             starsColor.a = dynamicAlpha;
             starsBackground.color = starsColor;
@@ -168,16 +147,12 @@ public class DisasterManager : MonoBehaviour
     {
         int gasLvl = EmergencyServicesManager.Instance != null ? EmergencyServicesManager.Instance.GasDeptLevel : 0;
         int policeLvl = EmergencyServicesManager.Instance != null ? EmergencyServicesManager.Instance.PoliceDeptLevel : 0;
-
-        // 1. Утечка газа: база 5%, -0.8% за уровень (минимум 1% на 5 ур.)
         float gasChance = Mathf.Max(1.0f, 5.0f - (gasLvl * 0.8f));
         if (Random.Range(0f, 100f) <= gasChance)
         {
             Floor gasTarget = GetRandomPlacedFloor();
             if (gasTarget != null) gasTarget.StartGasLeak();
         }
-
-        // 2. Преступление: база 20%, -2% за уровень (минимум 10% на 5 ур.)
         float crimeChance = Mathf.Max(10.0f, 20.0f - (policeLvl * 2.0f));
         if (Random.Range(0f, 100f) <= crimeChance)
         {
@@ -206,17 +181,13 @@ public class DisasterManager : MonoBehaviour
         Floor target = GetRandomPlacedFloor();
         if (target == null) return;
 
-        float damage = 20f; // Наносим базовый урон по ХП
+        float damage = 20f;
         target.TakeDamage(damage);
         Debug.LogWarning($"⚠️ [АВАРИЯ] В отсеке {target.FloorName} ({target.GetFloorNumber()} эт.) произошло Короткое Замыкание! Минус {damage} ХП.");
-
-        // МОДЕРНИЗАЦИЯ: Включаем блэкаут окон через наш новый шейдерный метод
         target.TriggerShortCircuitBlackout();
-
-        // ХАРДКОРНЫЙ ТРИГГЕР: Шанс 5%, что искры от КЗ подожгут отсек!
         if (Random.Range(0f, 100f) <= 5f)
         {
-            target.Ignite(); // Даем приказ этажу включить Canvas и начать прогрессивное горение!
+            target.Ignite();
             Debug.LogError($"🔥 [КАТАСТРОФА] Искры от короткого замыкания вызвали ПОЖАР в отсеке {target.FloorName} ({target.GetFloorNumber()} эт.)!");
         }
     }
@@ -293,14 +264,11 @@ public class DisasterManager : MonoBehaviour
     }
     private System.Collections.IEnumerator DroneWaveRoutine()
     {
-        // Загадываем от 1 до 3 дронов в волне с самого начала игры
         int dronesCount = Random.Range(1, 4);
 
         for (int i = 0; i < dronesCount; i++)
         {
             SpawnSingleDrone();
-
-            // Если в волне остались ещё дроны — ждём случайный интервал от 5 до 10 секунд
             if (i < dronesCount - 1)
             {
                 float delayBetweenDrones = Random.Range(5f, 10f);
@@ -369,16 +337,12 @@ public class DisasterManager : MonoBehaviour
             elapsed += dt;
             damageTickTimer += dt;
             swayPulseTimer += dt;
-
-            // Каждые 0.25 сек. даём горизонтальный толчок в ритм магнитуде с учётом гашения от фундамента
             if (swayMultiplier > 0.001f && swayPulseTimer >= 0.25f)
             {
                 swayPulseTimer = 0f;
                 swayDirection *= -1;
                 ApplyEarthquakeSwayImpulse(magnitude, swayDirection, swayMultiplier);
             }
-
-            // По прохождении каждой из 5 секунд наносим ровно 1/5 от общего урона
             if (damageTickTimer >= 1.0f)
             {
                 damageTickTimer -= 1.0f;
@@ -418,8 +382,6 @@ public class DisasterManager : MonoBehaviour
                 affectedBodies.Add(rb);
                 rb.constraints = RigidbodyConstraints2D.None;
                 rb.WakeUp();
-
-                // Чем выше этаж от земли, тем сильнее раскачка (на базе 0.02f * magnitude, масштабированной под массу блока)
                 float heightFactor = Mathf.Clamp(1f + (f.transform.position.y + 4f) * 0.08f, 1f, 2.2f);
                 float impulse = direction * (0.02f * magnitude) * 5.0f * rb.mass * heightFactor * swayMultiplier;
                 rb.AddForce(new Vector2(impulse, 0f), ForceMode2D.Impulse);
@@ -465,8 +427,6 @@ public class DisasterManager : MonoBehaviour
         line.SetPosition(5, targetPosition);
         Destroy(lineObj, 0.15f);
     }
-
-    // ИСПРАВЛЕНО: Полностью возвращены generic-типы List<Floor> и методы поиска
     private Floor GetRandomPlacedFloor()
     {
         Floor[] allFloors = Object.FindObjectsByType<Floor>(FindObjectsSortMode.None);
