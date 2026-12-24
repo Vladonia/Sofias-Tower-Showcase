@@ -5,7 +5,7 @@ using UnityEngine.UI;
 public class PrestigeNode : MonoBehaviour
 {
     [Header("Идентификатор и Текст")]
-    public string upgradeId; // Уникальный ключ для будущего сохранения (например, "eco_autoclicker_start")
+    public string upgradeId;
     public string upgradeName = "Название улучшения";
     [TextArea(2, 4)]
     public string description = "Описание эффекта улучшения";
@@ -60,8 +60,6 @@ public class PrestigeNode : MonoBehaviour
             PrestigeTreeManager.Instance.SelectNode(this);
         }
     }
-
-    // Проверяет, выполнены ли условия всех входящих веток (например, все 4 службы вкачаны)
     public bool IsUnlocked()
     {
         if (prerequisiteNodes == null || prerequisiteNodes.Length == 0) return true;
@@ -90,8 +88,6 @@ public class PrestigeNode : MonoBehaviour
             RefreshNodeVisuals();
         }
     }
-
-    // Возвращает строку прогресса для нижней панели ("Уже исследовано" или "0/5", "4/5")
     public string GetStatusString()
     {
         if (IsMaxed)
@@ -111,8 +107,6 @@ public class PrestigeNode : MonoBehaviour
             else if (unlocked) nodeIconImage.color = availableTint;
             else nodeIconImage.color = lockedTint;
         }
-
-        // Красим выходящие ломаные линии в акцентный #F0442E, если этот узел открыл путь дальше
         if (outgoingLines != null)
         {
             bool lineActive = ProvidesUnlockToNext;
