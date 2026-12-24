@@ -6,9 +6,9 @@ using TMPro;
 public class QuestPanelController : MonoBehaviour
 {
     [Header("Список карточек заданий")]
-    [SerializeField] private Transform questsContentContainer; // Content внутри ScrollView панели Престижа
+    [SerializeField] private Transform questsContentContainer;
     [SerializeField] private QuestCardUI questCardPrefab;
-    [SerializeField] private TextMeshProUGUI currentPrestigePointsText; // Отображение текущих ОП в шапке панели
+    [SerializeField] private TextMeshProUGUI currentPrestigePointsText;
 
     [Header("Кнопка перехода в сцену Prestige (в самом низу)")]
     [SerializeField] private Button enterPrestigeButton;
@@ -40,8 +40,6 @@ public class QuestPanelController : MonoBehaviour
     private void Update()
     {
         if (MetaProgressionManager.Instance == null) return;
-
-        // Когда панель заданий открыта на экране — обновляем шкалы прогресса в реальном времени
         if (questsContentContainer != null && questsContentContainer.gameObject.activeInHierarchy)
         {
             RefreshAllCardsUI();
@@ -65,7 +63,7 @@ public class QuestPanelController : MonoBehaviour
             if (!MetaProgressionManager.Instance.IsBranchUnlocked(branch)) continue;
 
             var state = MetaProgressionManager.Instance.GetBranchState(branch.branchId);
-            if (state.currentStageIndex >= branch.stages.Count) continue; // Вся сюжетная ветка пройдена до конца
+            if (state.currentStageIndex >= branch.stages.Count) continue;
 
             QuestCardUI card = Instantiate(questCardPrefab, questsContentContainer);
             card.ApplyTheme(currentDarkTheme);
