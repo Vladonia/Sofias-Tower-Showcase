@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: 0ccbcccfa48ee804fb55406b7f0dd4a4
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - dustPrefab: {instanceID: 0}
+  - explosionPrefab: {instanceID: 0}
+  - fireCanvas: {instanceID: 0}
+  - fireIndicatorRect: {instanceID: 0}
+  - crackTexturePreset: {fileID: 2800000, guid: 809474c1485609241bb28543125b654e, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
