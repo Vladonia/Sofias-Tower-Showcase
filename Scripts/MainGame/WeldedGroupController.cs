@@ -16,8 +16,6 @@ public class WeldedGroupController : MonoBehaviour
     public void InitializeGroup(List<Floor> floors, float totalMass)
     {
         memberFloors = new List<Floor>(floors);
-
-        // Вычисляем реальный центр масс с учётом веса каждого этажа
         Vector3 weightedCenter = Vector3.zero;
         float sumMass = 0f;
         foreach (Floor f in memberFloors)
@@ -34,8 +32,8 @@ public class WeldedGroupController : MonoBehaviour
         groupRb = gameObject.AddComponent<Rigidbody2D>();
         groupRb.mass = Mathf.Max(1f, totalMass);
         groupRb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
-        groupRb.linearDamping = 2.0f;   // Гасит микро-тряску и паразитное скольжение
-        groupRb.angularDamping = 2.5f;  // Убирает нервное дёрганье при стыковке
+        groupRb.linearDamping = 2.0f;
+        groupRb.angularDamping = 2.5f;
 
         foreach (Floor f in memberFloors)
         {
