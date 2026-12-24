@@ -11,7 +11,7 @@ public class GameManager : MonoBehaviour
 
     [Header("Статистика Рекордов (Глобальная)")]
     [SerializeField] private float maxTowerHeight = 0f;
-    [SerializeField] private int maxFloorCount = 0; // Новый рекорд максимального числа этажей
+    [SerializeField] private int maxFloorCount = 0;
 
     public float MaxTowerHeight => maxTowerHeight;
     public int MaxFloorCount => maxFloorCount;
@@ -30,7 +30,6 @@ public class GameManager : MonoBehaviour
         gold = MonetizationManager.Instance != null ? MonetizationManager.Instance.CurrentVipStartCapital : 0;
         goldPerSecond = 0;
     }
-    // Метод для обновления рекордов
     public void UpdateRecords(float currentHeight, int currentFloorCount)
     {
         if (currentHeight > maxTowerHeight)
@@ -43,7 +42,6 @@ public class GameManager : MonoBehaviour
             maxFloorCount = currentFloorCount;
         }
     }
-    // Метод для обновления рекорда высоты
     public void UpdateMaxHeight(float currentHeight)
     {
         if (currentHeight > maxTowerHeight)
@@ -51,15 +49,12 @@ public class GameManager : MonoBehaviour
             maxTowerHeight = currentHeight;
         }
     }
-
-    // Свойства для безопасного чтения данных из других скриптов
     public double Gold => gold;
     public double GoldPerClick => goldPerClick;
     public double GoldPerSecond => goldPerSecond;
 
     private void Awake()
     {
-        // Делаем синглтон, чтобы легко обращаться к менеджеру из любого скрипта
         if (Instance == null)
         {
             Instance = this;
@@ -89,21 +84,15 @@ public class GameManager : MonoBehaviour
     {
         goldPerClick = newAmount;
     }
-
-    // Метод для ручного клика по стройке
     public void ClickBuild()
     {
         double adMult = (MonetizationManager.Instance != null && MonetizationManager.Instance.IsDoubleIncomeActive) ? 2.0 : 1.0;
         AddGold(goldPerClick * adMult);
     }
-
-    // Метод для добавления золота (из кликов, этажей или бонусов)
     public void AddGold(double amount)
     {
         gold += amount;
     }
-
-    // Метод для траты золота (покупка этажей, апгрейды)
     public bool TrySpendGold(double amount, bool playPurchaseSound = true)
     {
         if (gold >= amount)
@@ -114,8 +103,6 @@ public class GameManager : MonoBehaviour
         }
         return false;
     }
-
-    // Метод для изменения пассивного дохода при постройке новых этажей
     public void AddPassiveIncome(double amount)
     {
         goldPerSecond += amount;
@@ -124,7 +111,7 @@ public class GameManager : MonoBehaviour
     public void ApplyPenalty(double amount)
     {
         gold -= amount;
-        if (gold < 0) gold = 0; // Защита, чтобы баланс не уходил в отрицательные значения
+        if (gold < 0) gold = 0;
         Debug.Log($"Штраф за потерю этажа: {System.Math.Floor(amount)} золота! Текущий баланс: {System.Math.Floor(gold)}");
     }
 }
