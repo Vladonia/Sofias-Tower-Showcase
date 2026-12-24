@@ -19,7 +19,7 @@ public class SavedFloorRecord
     public bool isBurning;
     public bool isGasLeaking;
     public bool isCrimeActive;
-    public int weldedGroupId; // -1 если одиночный этаж, >= 0 если в монолите
+    public int weldedGroupId;
 }
 
 [Serializable]
@@ -164,7 +164,6 @@ public class RunSaveManager : MonoBehaviour
             payload.sessionMaxWeld = MetaProgressionManager.Instance.SessionMaxWeldedSize;
         }
 
-        // Сохраняем все установленные этажи снизу вверх и фиксируем их монолитные связки
         Floor[] allFloors = UnityEngine.Object.FindObjectsByType<Floor>(FindObjectsSortMode.None);
         List<Floor> placedFloors = new List<Floor>();
         foreach (Floor f in allFloors)
@@ -218,7 +217,6 @@ public class RunSaveManager : MonoBehaviour
     private System.Collections.IEnumerator RestoreRunAfterSceneInitRoutine()
     {
         isRestoringNow = true;
-        // Ждём 1 кадр, чтобы Start() всех менеджеров сцены завершился
         yield return null;
 
         if (!PlayerPrefs.HasKey(RUN_SAVE_KEY))
@@ -274,7 +272,6 @@ public class RunSaveManager : MonoBehaviour
             );
         }
 
-        // Спавним все сохранённые этажи башни
         Dictionary<int, List<Floor>> restoredWeldedGroups = new Dictionary<int, List<Floor>>();
 
         if (builder != null && builder.AvailableFloorTypes != null && builder.AvailableFloorTypes.Length > 0)
@@ -329,7 +326,6 @@ public class RunSaveManager : MonoBehaviour
             }
         }
 
-        // Восстанавливаем монолитные связки этажей
         if (TowerWeldManager.Instance != null)
         {
             foreach (var kvp in restoredWeldedGroups)
