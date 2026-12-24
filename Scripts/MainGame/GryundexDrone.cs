@@ -19,7 +19,7 @@ public class GryundexDrone : MonoBehaviour
     public bool IsDestroyed => isExploded;
     private Floor targetFloor;
     private bool isExploded = false;
-    private int horizontalDirection = 1; // 1 = летит вправо, -1 = летит влево
+    private int horizontalDirection = 1;
     private SpriteRenderer droneSpriteRenderer;
     private Collider2D droneCollider;
     private AudioSource flightAudioSource;
@@ -43,7 +43,6 @@ public class GryundexDrone : MonoBehaviour
         droneCollider = GetComponent<Collider2D>();
     }
 
-    // Публичный метод инициализации при вылете из пула DisasterManager
     public void Launch(Floor floorTarget, Vector3 spawnPosition, int sideDirection)
     {
         transform.position = spawnPosition;
@@ -70,13 +69,7 @@ public class GryundexDrone : MonoBehaviour
     {
         UpdateFlightAudio();
         if (isExploded) return;
-
-        // Высокопроизводительный полет по вектору
         transform.position += moveDirection * speed * Time.deltaTime;
-
-        // --- ИСПРАВЛЕНИЕ БАГА №1 (Умный триггер пролета мимо) ---
-        // horizontalDirection = 1 (летит СЛЕВА НАПРАВО). Отсечка срабатывает, только когда он пролетел ось X=0 и ушел дальше +5.5м
-        // horizontalDirection = -1 (летит СПРАВА НАЛЕВО). Отсечка срабатывает, когда он пролетел ось X=0 и ушел дальше -5.5м
         bool passedTargetLeftToRight = (horizontalDirection == 1 && transform.position.x > 5.5f);
         bool passedTargetRightToLeft = (horizontalDirection == -1 && transform.position.x < -5.5f);
 
@@ -86,31 +79,22 @@ public class GryundexDrone : MonoBehaviour
             {
                 CameraFollow.Instance.StopDroneTracking();
             }
-
-            // Если дрон промазал и улетел за 5.5м — сирена выключается, UI возвращается, 
-            // а сам невидимый дрон тихо долетает до 25 метров за экраном и стирается!
             if (UIAlarmManager.Instance != null)
             {
                 UIAlarmManager.Instance.VerifyActiveAirThreats();
             }
         }
-
-        // Страховка касания земли
         if (transform.position.y <= -3.5f)
         {
             isExploded = true;
             StartCoroutine(GroundExplosionRoutine());
             return;
         }
-
-        // Полное удаление из памяти, когда дрон гарантированно скрылся далеко за экраном (25 метров)
         if (Mathf.Abs(transform.position.x) > 25f || transform.position.y > 15f)
         {
             Destroy(gameObject);
         }
     }
-
-    // КОРУТИНА ВЗРЫВА ОБ ЗЕМЛЮ (Без урона по башне!)
     private System.Collections.IEnumerator GroundExplosionRoutine()
     {
         isFadingOutFlight = true;
@@ -252,7 +236,7 @@ public class GryundexDrone : MonoBehaviour
         }
 
         flightAudioSource.clip = clip;
-        flightAudioSource.loop = false; // 10-секундный трек без повтора
+        flightAudioSource.loop = false;
         flightAudioSource.playOnAwake = false;
         flightAudioSource.volume = 0f;
         flightFadeMultiplier = 0f;
@@ -264,8 +248,6 @@ public class GryundexDrone : MonoBehaviour
     {
         if (flightAudioSource == null || !flightAudioSource.isPlaying) return;
         if (SoundManager.Instance == null || SoundManager.Instance.droneFlightSound == null) return;
-
-        // Плавный разгон 0.5 сек в начале и плавное затухание 0.5 сек при взрыве
         float fadeSpeed = 1f / 0.5f;
         if (isFadingOutFlight)
         {
@@ -280,8 +262,6 @@ public class GryundexDrone : MonoBehaviour
         {
             flightFadeMultiplier = Mathf.MoveTowards(flightFadeMultiplier, 1f, fadeSpeed * Time.deltaTime);
         }
-
-        // Расчёт приближения к камере в 2D (чтобы дрон приближался по звуку, даже если камера не следит за ним)
         float proximityFactor = 1f;
         float pan = 0f;
         if (Camera.main != null)
@@ -289,8 +269,6 @@ public class GryundexDrone : MonoBehaviour
             Vector2 camPos = Camera.main.transform.position;
             Vector2 dronePos = transform.position;
             float dist = Vector2.Distance(camPos, dronePos);
-
-            // На расстоянии 22м громкость 15%, в упор к башне/камере (<= 3м) — 100%
             proximityFactor = Mathf.Lerp(1.0f, 0.15f, Mathf.InverseLerp(3f, 22f, dist));
             pan = Mathf.Clamp((dronePos.x - camPos.x) / 15f, -0.85f, 0.85f);
         }
