@@ -26,21 +26,21 @@ public class UIManager : MonoBehaviour
     [Header("Объекты карточек Магазина (скрываются до открытия в Престиже)")]
     [SerializeField] private GameObject accountantCardObject;
     [SerializeField] private GameObject seismicFoundationCardObject;
-    [SerializeField] private GameObject emergencyTabOrSectionObject; // Вся вкладка/кнопка раздела Экстренных служб
+    [SerializeField] private GameObject emergencyTabOrSectionObject;
     [SerializeField] private GameObject stationCardObject;
     [SerializeField] private GameObject fireServiceCardObject;
     [SerializeField] private GameObject repairServiceCardObject;
     [SerializeField] private GameObject gasServiceCardObject;
     [SerializeField] private GameObject policeServiceCardObject;
     [Header("Карточки Экстренных Служб UI")]
-    [SerializeField] private TextMeshProUGUI stationPriceText;      // Цена самого здания (50к)
-    [SerializeField] private TextMeshProUGUI fireUpgradePriceText;  // Цена апгрейда Пожарных (МЧС)
-    [SerializeField] private TextMeshProUGUI repairUpgradePriceText;// Цена апгрейда Ремонтников (ЖКХ)
+    [SerializeField] private TextMeshProUGUI stationPriceText;
+    [SerializeField] private TextMeshProUGUI fireUpgradePriceText;
+    [SerializeField] private TextMeshProUGUI repairUpgradePriceText;
     [SerializeField] private TextMeshProUGUI gasUpgradePriceText;
     [SerializeField] private TextMeshProUGUI policeUpgradePriceText;
     [Header("Тексты Уровней Экстренных Служб")]
-    [SerializeField] private TextMeshProUGUI fireLevelText;    // Текст уровня Пожарных (МЧС)
-    [SerializeField] private TextMeshProUGUI repairLevelText;  // Текст уровня Ремонтников (ЖКХ)
+    [SerializeField] private TextMeshProUGUI fireLevelText;
+    [SerializeField] private TextMeshProUGUI repairLevelText;
     [SerializeField] private TextMeshProUGUI gasLevelText;
     [SerializeField] private TextMeshProUGUI policeLevelText;
 
@@ -75,25 +75,21 @@ public class UIManager : MonoBehaviour
     [System.Serializable]
     public struct ThemeUIElement
     {
-        public Image uiImage;        // Ссылка на Image кнопки/плашки
-        public Sprite lightSprite;   // Текстура светлой темы (Выход 1)
-        public Sprite darkSprite;    // Текстура тёмной темы (Выход 2)
+        public Image uiImage;
+        public Sprite lightSprite;
+        public Sprite darkSprite;
     }
     [System.Serializable]
     public struct ThemeTextElement
     {
-        public TextMeshProUGUI textMeshComponent; // Ссылка на сам компонент текста
-        public Color lightColor;                 // Цвет текста для светлой темы
-        public Color darkColor;                  // Цвет текста для тёмной темы
+        public TextMeshProUGUI textMeshComponent;
+        public Color lightColor;
+        public Color darkColor;
     }
-
-    // Кэш для отслеживания запущенных корутин, чтобы панели не конфликтовали
     private Coroutine shopCoroutine;
     private Coroutine statsCoroutine;
     private Coroutine prestigeCoroutine;
     private Coroutine vipCoroutine;
-
-    // Стейты панелей для контроля взаимоисключения
     private bool isShopOpen = false;
     private bool isStatsOpen = false;
     private bool isPrestigeOpen = false;
@@ -113,19 +109,13 @@ public class UIManager : MonoBehaviour
     }
 
     private float baseFloorY = -4f;
-
-    // УНИВЕРСАЛЬНЫЙ МЕТОД СОКРАЩЕНИЯ ЧИСЕЛ (K, M, B) ПО ТЗ
     public static string FormatNumber(double number, bool isWallet, double currentIncome = 0)
     {
         var culture = System.Globalization.CultureInfo.InvariantCulture;
-
-        // Железное правило ТЗ №1: все числа до 1000 — всегда отображать как целые!
         if (number < 1000.0)
         {
             return System.Math.Floor(number).ToString("F0", culture);
         }
-
-        // Если это НЕ кошелек (доход или ценники) — жестко держим 2 знака для компактности на кнопках
         if (!isWallet)
         {
             if (number >= 1000000000000000.0) return (number / 1000000000000000.0).ToString("F2", culture) + "Q";
@@ -134,10 +124,6 @@ public class UIManager : MonoBehaviour
             if (number >= 1000000.0) return (number / 1000000.0).ToString("F2", culture) + "M";
             return (number / 1000.0).ToString("F2", culture) + "K";
         }
-
-        // --- ДИНАМИЧЕСКИЙ РАСЧЕТ ТОЧНОСТИ ДЛЯ КОШЕЛЬКА (isWallet == true) ---
-
-        // 1. Квадриллионы / Триллиарды (Q = 10^15)
         if (number >= 1000000000000000.0)
         {
             int digits = 3;
@@ -146,19 +132,14 @@ public class UIManager : MonoBehaviour
             else if (currentIncome >= 10000000000000.0) digits = 2;
             return (number / 1000000000000000.0).ToString("F" + digits, culture) + "Q";
         }
-
-        // 2. Триллионы (T = 10^12)
         if (number >= 1000000000000.0)
         {
             int digits = 3;
             if (currentIncome >= 1000000000000.0) digits = 0;
             else if (currentIncome >= 100000000000.0) digits = 1;
             else if (currentIncome >= 10000000000.0) digits = 2;
-            // ФИКС БАГА: Теперь делим на ЧЕСТНЫЙ триллион (10^12), а не на миллиард!
             return (number / 1000000000000.0).ToString("F" + digits, culture) + "T";
         }
-
-        // 3. Миллиарды (B = 10^9)
         if (number >= 1000000000.0)
         {
             int digits = 3;
@@ -167,8 +148,6 @@ public class UIManager : MonoBehaviour
             else if (currentIncome >= 10000000.0) digits = 2;
             return (number / 1000000000.0).ToString("F" + digits, culture) + "B";
         }
-
-        // 4. Миллионы (M = 10^6)
         if (number >= 1000000.0)
         {
             int digits = 3;
@@ -177,15 +156,12 @@ public class UIManager : MonoBehaviour
             else if (currentIncome >= 10000.0) digits = 2;
             return (number / 1000000.0).ToString("F" + digits, culture) + "M";
         }
-
-        // 5. Тысячи (K = 10^3)
         if (number >= 1000.0)
         {
-            // НАШ НОВЫЙ ШАГ: Динамическая точность для тысяч на основе дохода сессии!
             int digits = 3;
-            if (currentIncome >= 1000.0) digits = 0;        // >= 1K дохода/сек -> целое число
-            else if (currentIncome >= 100.0) digits = 1;    // >= 100 дохода/сек -> 1 знак
-            else if (currentIncome >= 10.0) digits = 2;     // >= 10 дохода/сек -> 2 знака
+            if (currentIncome >= 1000.0) digits = 0;
+            else if (currentIncome >= 100.0) digits = 1;
+            else if (currentIncome >= 10.0) digits = 2;
             return (number / 1000.0).ToString("F" + digits, culture) + "K";
         }
 
@@ -203,8 +179,6 @@ public class UIManager : MonoBehaviour
 
         bool savedDarkTheme = PlayerPrefs.GetInt(THEME_PREF_KEY, 0) == 1;
         bool savedDroneTracking = PlayerPrefs.GetInt(DRONE_TRACK_PREF_KEY, 1) == 1;
-
-        // Выставляем визуальные галочки у чекбоксов без повторного дёрганья событий
         if (darkThemeToggle != null) darkThemeToggle.SetIsOnWithoutNotify(savedDarkTheme);
         if (airThreatToggle != null) airThreatToggle.SetIsOnWithoutNotify(savedDroneTracking);
         float savedMusicStep = Mathf.Clamp(PlayerPrefs.GetFloat("Audio_MusicStep", 5f), 0f, 10f);
@@ -235,7 +209,6 @@ public class UIManager : MonoBehaviour
             worldVolumeSlider.SetValueWithoutNotify(savedWorldStep);
             worldVolumeSlider.onValueChanged.AddListener(OnWorldSliderChanged);
         }
-        // Применяем обе сохранённые настройки ко всей текущей сцене
         OnThemeCheckboxChanged(savedDarkTheme);
         OnAirThreatCheckboxChanged(savedDroneTracking);
         UpdatePrestigeButtonSprite();
@@ -244,15 +217,11 @@ public class UIManager : MonoBehaviour
     private void Update()
     {
         double income = GameManager.Instance != null ? GameManager.Instance.EffectiveGoldPerSecond : 0;
-
-        // 1. Монеты VladoniaCoin с адаптивной точностью (подстраиваются под живой доход!)
         if (GameManager.Instance != null && goldText != null)
         {
             string formattedCoins = FormatNumber(GameManager.Instance.Gold, true, income);
             goldText.text = $"{formattedCoins} <sprite=0>";
         }
-
-        // 2. Пассивный доход башни (всегда компактный 2 знака)
         if (goldText != null && passiveIncomeText != null)
         {
             string formattedIncome = FormatNumber(income, false);
@@ -262,7 +231,6 @@ public class UIManager : MonoBehaviour
         UpdateReturnToTopButton();
         UpdateStatsPanel();
     }
-    // Вызывается из MetaProgressionManager при выполнении любого задания
     public void NotifyQuestCompleted()
     {
         if (!isPrestigeOpen)
@@ -294,14 +262,11 @@ public class UIManager : MonoBehaviour
             prestigeButtonImage.sprite = targetSprite;
         }
     }
-    // Вызывается из UIFireRadar, когда появляется или пропадает верхний маячок пожара
     public void SetTopFireState(bool hasTopFire)
     {
         isTopFireActive = hasTopFire;
         UpdateReturnToTopButton();
     }
-
-    // Единое правило видимости кнопки "ВВЕРХ" для всей игры
     public void UpdateReturnToTopButton()
     {
         if (returnToTopButton == null) return;
@@ -316,12 +281,9 @@ public class UIManager : MonoBehaviour
             returnToTopButton.SetActive(shouldShow);
         }
     }
-
-    // --- ПУБЛИЧНЫЕ МЕТОДЫ ДЛЯ КНОПОК UI ---
-
+    
     public void ToggleShopPanel()
     {
-        // Передаем: панель, флаг левой панели (true), флаг состояния, корутину
         if (isShopOpen) ClosePanel(shopPanelRect, true, ref isShopOpen, ref shopCoroutine);
         else OpenPanel(shopPanelRect, true, ref isShopOpen, ref shopCoroutine);
     }
@@ -340,8 +302,6 @@ public class UIManager : MonoBehaviour
         }
         else
         {
-            // Сбрасываем временное уведомление о новом задании;
-            // но если выполнены ВСЕ задания забега — кнопка всё равно останется акцентной!
             hasUnseenQuestCompletion = false;
             UpdatePrestigeButtonSprite();
 
@@ -367,8 +327,6 @@ public class UIManager : MonoBehaviour
         {
             MetaProgressionManager.Instance.SaveProgress();
         }
-
-        // Если выходим из незаконченной стройки — обнуляем временный кошелёк текущей башни
         if (GameManager.Instance != null)
         {
             if (RunSaveManager.Instance != null) RunSaveManager.Instance.SaveActiveRun();
@@ -463,7 +421,6 @@ public class UIManager : MonoBehaviour
             CameraFollow.Instance.isDroneTrackingEnabled = isEnabled;
         }
     }
-    // --- ЛОГИКА ДИНАМИЧЕСКОГО СДВИГА И ВЗАИМОИСКЛЮЧЕНИЯ ---
 
     private void OpenPanel(RectTransform targetPanel, bool isLeftPanel, ref bool stateFlag, ref Coroutine targetCoroutine)
     {
@@ -509,8 +466,6 @@ public class UIManager : MonoBehaviour
         if (keepingPanel != settingsPanelRect) ClosePanel(settingsPanelRect, false, ref isSettingsOpen, ref settingsCoroutine);
     }
 
-    // --- КОРУТИНЫ ПЛАВНОГО СВЕДЕНИЯ ОТСТУПОВ К НУЛЮ ---
-
     private void InitializePanelToClosedState(RectTransform panel, bool isLeftPanel)
     {
         if (panel == null) return;
@@ -518,10 +473,10 @@ public class UIManager : MonoBehaviour
         panel.anchorMax = new Vector2(1f, 1f);
 
         float width = panel.rect.width;
-        float startX = isLeftPanel ? -width : width; // Левая уходит в минус, правая в плюс
+        float startX = isLeftPanel ? -width : width;
 
         panel.offsetMin = new Vector2(startX, 300f);
-        panel.offsetMax = new Vector2(startX, -215f); // Твой кастомный отступ по Y
+        panel.offsetMax = new Vector2(startX, -215f);
         panel.gameObject.SetActive(false);
     }
 
@@ -579,8 +534,6 @@ public class UIManager : MonoBehaviour
         panel.gameObject.SetActive(false);
     }
 
-    // --- ОСТАЛЬНАЯ ТВОЯ СТАНДАРТНАЯ ЛОГИКА UI БЕЗ ИЗМЕНЕНИЙ ---
-
     public float GetCurrentTowerHeightMeters()
     {
         Floor[] allFloors = Object.FindObjectsByType<Floor>(FindObjectsSortMode.None);
@@ -592,11 +545,7 @@ public class UIManager : MonoBehaviour
         }
 
         if (placed.Count == 0) return 0f;
-
-        // Сортируем живые этажи снизу вверх
         placed.Sort((a, b) => a.transform.position.y.CompareTo(b.transform.position.y));
-
-        // Группируем по горизонтальным ярусам (чтобы несколько колонн в одном ряду считались за один ярус 5м)
         List<float> tierYPositions = new List<float>();
         List<float> tierHeightsMeters = new List<float>();
 
@@ -674,13 +623,11 @@ public class UIManager : MonoBehaviour
             if (gasServiceCardObject != null) gasServiceCardObject.SetActive(ems.prestigeGasServiceUnlocked);
             if (policeServiceCardObject != null) policeServiceCardObject.SetActive(ems.prestigePoliceServiceUnlocked);
         }
-        // 1. Стандартная стоимость нового этажа башни
         if (towerBuilder != null && cardPriceButtonText != null)
         {
             string formattedFloorCost = FormatNumber(towerBuilder.CurrentFloorCost, false);
             cardPriceButtonText.text = $"{formattedFloorCost} <sprite=1>";
         }
-        // 1. Стоимость выравнивания башни
         if (towerBuilder != null && alignTowerPriceText != null)
         {
             if (towerBuilder.ActiveFloorCount <= 0)
@@ -720,13 +667,10 @@ public class UIManager : MonoBehaviour
                     seismicFoundationPriceText.text = $"{FormatNumber(towerBuilder.CurrentSeismicFoundationCost, false)} <sprite=1>";
             }
         }
-
-        // 2. Динамическое обновление ценников и УРОВНЕЙ Служб Спасения
         if (EmergencyServicesManager.Instance != null)
         {
             bool isStation = EmergencyServicesManager.Instance.IsStationPurchased;
             int maxLvl = EmergencyServicesManager.MAX_SPECIAL_SERVICE_LEVEL;
-            // Карточка самого Здания Депо
             if (stationPriceText != null)
             {
                 if (EmergencyServicesManager.Instance.IsStationPurchased)
@@ -734,8 +678,6 @@ public class UIManager : MonoBehaviour
                 else
                     stationPriceText.text = $"{FormatNumber(50000, false)} <sprite=1>";
             }
-
-            // --- КАРТОЧКА ПОЖАРНЫХ (МЧС) ---
             int fireLvl = EmergencyServicesManager.Instance.FireDeptLevel;
             if (fireLevelText != null)
             {
@@ -749,8 +691,6 @@ public class UIManager : MonoBehaviour
                 else
                     fireUpgradePriceText.text = $"{FormatNumber(EmergencyServicesManager.Instance.CurrentFireUpgradeCost, false)} <sprite=1>";
             }
-
-            // --- КАРТОЧКА РЕМОНТНИКОВ (ЖКХ) ---
             int repairLvl = EmergencyServicesManager.Instance.RepairDeptLevel;
             if (repairLevelText != null)
             {
@@ -764,7 +704,6 @@ public class UIManager : MonoBehaviour
                 else
                     repairUpgradePriceText.text = $"{FormatNumber(EmergencyServicesManager.Instance.CurrentRepairUpgradeCost, false)} <sprite=1>";
             }
-            // --- ГАЗОВАЯ СЛУЖБА ---
             int gasLvl = EmergencyServicesManager.Instance.GasDeptLevel;
             if (gasLevelText != null)
                 gasLevelText.text = gasLvl == 0 ? "Не нанята" : (gasLvl >= maxLvl ? "МАКС (5 ур.)" : $"{gasLvl} ур.");
@@ -775,8 +714,6 @@ public class UIManager : MonoBehaviour
                 else if (gasLvl >= maxLvl) gasUpgradePriceText.text = "МАКС";
                 else gasUpgradePriceText.text = $"{FormatNumber(EmergencyServicesManager.Instance.CurrentGasUpgradeCost, false)} <sprite=1>";
             }
-
-            // --- ПОЛИЦИЯ ---
             int policeLvl = EmergencyServicesManager.Instance.PoliceDeptLevel;
             if (policeLevelText != null)
                 policeLevelText.text = policeLvl == 0 ? "Не нанята" : (policeLvl >= maxLvl ? "МАКС (5 ур.)" : $"{policeLvl} ур.");
