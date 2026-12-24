@@ -147,13 +147,10 @@ public class MenuBackgroundDirector : MonoBehaviour
     {
         while (true)
         {
-            // Цикл 1: Рискованная случайная стройка (каждый этаж выбирает случайный сдвиг от предыдущего)
             yield return StartCoroutine(BuildRandomPhysicsTower(Random.Range(7, 10), maxStepOffset: 0.58f));
             yield return new WaitForSeconds(8.0f);
             yield return StartCoroutine(ExplodeAllRemainingBlocksRoutine());
             yield return new WaitForSeconds(0.8f);
-
-            // Цикл 2: Более устойчивая случайная стройка -> налёт дрона Грюндекса -> взрыв остатков
             yield return StartCoroutine(BuildRandomPhysicsTower(Random.Range(6, 10), maxStepOffset: 0.25f));
             yield return StartCoroutine(DroneStrikeSequence());
             yield return new WaitForSeconds(8.0f);
@@ -168,8 +165,6 @@ public class MenuBackgroundDirector : MonoBehaviour
         for (int i = 0; i != floorsCount; i++)
         {
             float targetY = groundSurfaceY + (floorHeight * 0.5f) + (i * floorHeight);
-
-            // Каждый этаж выбирает случайное смещение относительно предыдущего блока (с мягким удержанием в пределах экрана)
             float randomStep = (i == 0) ? Random.Range(-0.4f, 0.4f) : Random.Range(-maxStepOffset, maxStepOffset);
             float currentX = Mathf.Clamp(previousBlockX + randomStep, towerCenterX - 3.5f, towerCenterX + 3.5f);
             previousBlockX = currentX;
@@ -185,8 +180,6 @@ public class MenuBackgroundDirector : MonoBehaviour
                 rb.constraints = RigidbodyConstraints2D.None;
                 rb.gravityScale = 1.0f;
             }
-
-            // Ждём между подачей этажей; пыль заспавнится сама строго в момент касания коллайдера!
             yield return new WaitForSeconds(1.15f);
         }
     }
