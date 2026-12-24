@@ -34,26 +34,24 @@ public class MonetizationManager : MonoBehaviour
     private RewardedAd currentVipAd;
 #endif
 
-    // Старт 1-го 12-дневного сезона: 21 декабря 2026, 00:00 UTC
     private static readonly DateTime SeasonEpochUtc = new DateTime(2026, 12, 21, 0, 0, 0, DateTimeKind.Utc);
     private const double SEASON_DURATION_SECONDS = 12.0 * 24.0 * 3600.0;
     public const int MAX_SEASON_BAR_VIEWS = 200;
     public const int DAILY_BAR_VIEWS_CAP = 20;
 
-    // 10 чекпоинтов стартового капитала (каждые 10% шкалы = 20 роликов)
     private static readonly double[] CheckpointCapitals =
     {
-        0.0,      // 0%
-        2000.0,   // 10% (20 роликов) -> 2K
-        5000.0,   // 20% (40 роликов) -> 5K
-        10000.0,  // 30% (60 роликов) -> 10K
-        15000.0,  // 40% (80 роликов) -> 15K
-        35000.0,  // 50% (100 роликов) -> 35K
-        40000.0,  // 60% (120 роликов) -> 40K
-        47000.0,  // 70% (140 роликов) -> 47K
-        55000.0,  // 80% (160 роликов) -> 55K
-        65000.0,  // 90% (180 роликов) -> 65K
-        100000.0  // 100% (200 роликов) -> 100K
+        0.0,
+        2000.0,
+        5000.0,
+        10000.0,
+        15000.0,
+        35000.0,
+        40000.0,
+        47000.0,
+        55000.0,
+        65000.0,
+        100000.0
     };
 
     private const string SEASON_INDEX_KEY = "VipSeason_Index";
