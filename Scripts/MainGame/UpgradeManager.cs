@@ -6,12 +6,12 @@ public class UpgradeManager : MonoBehaviour
     public static UpgradeManager Instance { get; private set; }
 
     [Header("UI Элементы Карточки Автокликера")]
-    [SerializeField] private TextMeshProUGUI levelText;          // Текст уровня (Уровень: Х)
-    [SerializeField] private TextMeshProUGUI incomeText;         // Текст дохода (Доход: +Х/сек)
-    [SerializeField] private TextMeshProUGUI priceButtonText;    // Текст на кнопке цены (Цена: Х)
+    [SerializeField] private TextMeshProUGUI levelText;
+    [SerializeField] private TextMeshProUGUI incomeText;
+    [SerializeField] private TextMeshProUGUI priceButtonText;
 
     [Header("Базовые Настройки Автокликера")]
-    [SerializeField] private double baseAutoclickerCost = 1000;  // Базовая цена открытия = 1000
+    [SerializeField] private double baseAutoclickerCost = 1000;
     [Header("UI Элементы: Ручной Клик Фарма")]
     [SerializeField] private TextMeshProUGUI clickLevelText;
     [SerializeField] private TextMeshProUGUI clickPowerText;
@@ -28,7 +28,7 @@ public class UpgradeManager : MonoBehaviour
 
     [Header("Задел Престижа для Ручных Апгрейдов")]
     public int prestigeStartClickLevel = 1;
-    public double prestigeClickMultiplierBase = 2.0; // Базово x2 за уровень; в Престиже качается до x3, x4, x5
+    public double prestigeClickMultiplierBase = 2.0;
     public int prestigeStartManualRepairLevel = 1;
 
     private int clickUpgradeLevel = 1;
@@ -37,11 +37,7 @@ public class UpgradeManager : MonoBehaviour
     public double CurrentClickPower => System.Math.Pow(prestigeClickMultiplierBase, clickUpgradeLevel - 1);
     public double CurrentClickUpgradeCost => baseClickUpgradeCost * Mathf.Pow(clickCostMultiplier, clickUpgradeLevel - 1) * prestigeDiscountMultiplier;
     public double CurrentManualRepairUpgradeCost => baseManualRepairUpgradeCost * Mathf.Pow(manualRepairCostMultiplier, manualRepairUpgradeLevel - 1) * prestigeDiscountMultiplier;
-
-    // Текущий живой уровень автокликера в этой игровой сессии
     private int autoclickerLevel = 0;
-
-    // Переменная для хранения фактически начисленного пассивного дохода сессии
     private double currentAllocatedIncome = 0;
 
     [Header("Параметры Ветки Престижа «Верный сотрудник»")]
@@ -90,21 +86,15 @@ public class UpgradeManager : MonoBehaviour
 
             if (autoclickerLevel <= 3)
             {
-                // Стандартная прогрессия х5 для уровней 0, 1, 2, 3 (макс 1000 * 125 = 125000)
                 calculatedBase = baseAutoclickerCost * Mathf.Pow(5f, autoclickerLevel);
             }
             else
             {
-                // Для 4 уровня и выше: берем зафиксированную базу 125к и умножаем на 2 в степени (уровень - 3)
                 calculatedBase = 125000.0 * Mathf.Pow(2f, autoclickerLevel - 3);
             }
-
-            // Накладываем скидку престижа на итоговый результат
             return calculatedBase * prestigeDiscountMultiplier;
         }
     }
-
-    // Формула расчета текущего дохода: уровень * бонус_престижа
     public double CurrentAutoclickerIncome => autoclickerLevel * prestigeIncomeBonus;
 
     public int AutoclickerLevel => autoclickerLevel;
@@ -143,8 +133,6 @@ public class UpgradeManager : MonoBehaviour
 
         UpdateAllUpgradesUI();
     }
-
-    // МЕТОД ДЛЯ КНОПКИ: Вызывается при тапе по кнопке покупки/апгрейда в магазине
     public void BuyAutoclickerUpgrade()
     {
         if (!prestigeAccountantUnlocked) return;
@@ -152,20 +140,13 @@ public class UpgradeManager : MonoBehaviour
 
         if (GameManager.Instance != null && GameManager.Instance.TrySpendGold(cost))
         {
-            // 1. Изымаем старый пассивный доход автокликера из GameManager (защита от багов суммирования)
             if (GameManager.Instance.GoldPerSecond >= currentAllocatedIncome)
             {
                 GameManager.Instance.AddPassiveIncome(-currentAllocatedIncome);
             }
-
-            // 2. Повышаем уровень Помощника
             autoclickerLevel++;
-
-            // 3. Вычисляем новый доход и отправляем в глобальную кассу
             currentAllocatedIncome = CurrentAutoclickerIncome;
             GameManager.Instance.AddPassiveIncome(currentAllocatedIncome);
-
-            // 4. Обновляем визуальное состояние карточки в магазине
             UpdateAutoclickerUI();
 
             Debug.Log($"💼 «Помощник в бухгалтерии» улучшен до {autoclickerLevel} уровня! Цена: {System.Math.Floor(cost)}");
@@ -212,22 +193,17 @@ public class UpgradeManager : MonoBehaviour
         if (manualRepairPriceButtonText != null) manualRepairPriceButtonText.text = $"{UIManager.FormatNumber(CurrentManualRepairUpgradeCost, false)} <sprite=1>";
     }
 
-    // Обновление интерфейса карточки апгрейда
     public void UpdateAutoclickerUI()
     {
         if (levelText != null)
         {
             levelText.text = autoclickerLevel == 0 ? "Не нанят" : $"{autoclickerLevel} ур.";
         }
-
-        // Доход автокликера: передаем false
         if (incomeText != null)
         {
             string formattedIncome = UIManager.FormatNumber(CurrentAutoclickerIncome, false);
             incomeText.text = $"+{formattedIncome}/сек";
         }
-
-        // Ценник автокликера на кнопке: передаем false
         if (priceButtonText != null)
         {
             string formattedCost = UIManager.FormatNumber(CurrentUpgradeCost, false);
