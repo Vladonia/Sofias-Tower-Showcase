@@ -26,11 +26,7 @@ public class TowerBuilder : MonoBehaviour
     public bool prestigeSeismicFoundationUnlocked = false;
 
     public int SeismicFoundationLevel { get; private set; } = 0;
-
-    // Стартовая цена 62 500, каждый следующий уровень в 2 раза дороже
     public double CurrentSeismicFoundationCost => baseSeismicFoundationCost * Mathf.Pow(2f, SeismicFoundationLevel);
-
-    // Множитель раскачки от землетрясения: каждый уровень режет на 19% (на 5 ур. остаётся 5%)
     public float EarthquakeSwayMultiplier => Mathf.Clamp01(1.0f - (SeismicFoundationLevel * 0.19f));
 
     public void BuySeismicFoundationUpgrade()
@@ -59,17 +55,14 @@ public class TowerBuilder : MonoBehaviour
     {
         if (count <= 8)
         {
-            // От 10 до 2560 (множитель x2)
             return baseFloorCost * System.Math.Pow(2.0, count);
         }
         else if (count <= 11)
         {
-            // От 2560 до 8640 (множитель x1.5)
             return 2560.0 * System.Math.Pow(1.5, count - 8);
         }
         else
         {
-            // От 8640 и выше (множитель x1.25)
             return 8640.0 * System.Math.Pow(1.25, count - 11);
         }
     }
@@ -159,15 +152,11 @@ public class TowerBuilder : MonoBehaviour
         previewFloor = Instantiate(currentSelectedType.floorPrefab, spawnPoint.position, Quaternion.identity);
         previewFloor.transform.SetParent(spawnPoint);
         previewFloor.transform.localPosition = Vector3.zero;
-
-        // --- УМНЫЙ НАКАТ СЛУЧАЙНОГО СПРАЙТА ИЗ ПУЛА ВАРИАНТА ---
         int randomTextureIndex = 0;
         if (previewFloor.TryGetComponent<SpriteRenderer>(out var spriteRendererComponent))
         {
-            // Проверяем, что пул текстур вообще заполнен в инспекторе
             if (currentSelectedType.floorSpritesPool != null && currentSelectedType.floorSpritesPool.Length > 0)
             {
-                // Если картинка одна — берем её, если несколько — выбираем случайный индекс
                 if (currentSelectedType.floorSpritesPool.Length == 1)
                 {
                     spriteRendererComponent.sprite = currentSelectedType.floorSpritesPool[0];
@@ -179,8 +168,6 @@ public class TowerBuilder : MonoBehaviour
                     Debug.Log($"🎲 Для отсека {currentSelectedType.name} выбрана случайная текстура №{randomTextureIndex + 1}");
                 }
             }
-
-            // Сохраняем применение цвета редкости (альфа/тон), если необходимо
             spriteRendererComponent.color = currentSelectedType.color;
         }
 
@@ -195,14 +182,9 @@ public class TowerBuilder : MonoBehaviour
         {
             rb.isKinematic = true;
         }
-
-        // ИСПРАВЛЕНИЕ БАГА: Полностью вырезан старый поиск PanelTogglePattern.
-        // Находим наш центральный UIManager и даем команду плавно свернуть шторку магазина!
         UIManager ui = Object.FindAnyObjectByType<UIManager>();
         if (ui != null)
         {
-            // Так как при покупке магазин гарантированно открыт, 
-            // этот вызов бесшовно запустит корутину ClosePanelRoutine
             ui.ToggleShopPanel();
         }
 
@@ -268,8 +250,6 @@ public class TowerBuilder : MonoBehaviour
             isAligningTower = false;
             yield break;
         }
-
-        // 1. Временно отключаем физику у всех установленных блоков и скреплённых групп
         List<Rigidbody2D> rigidbodies = new List<Rigidbody2D>();
         foreach (Floor f in placedFloors)
         {
@@ -282,8 +262,6 @@ public class TowerBuilder : MonoBehaviour
                 rigidbodies.Add(targetRb);
             }
         }
-
-        // 2. Сортируем блоки снизу вверх по Y и разбиваем на горизонтальные ярусы (для колонн в ряд)
         placedFloors.Sort((a, b) => a.transform.position.y.CompareTo(b.transform.position.y));
 
         List<List<Floor>> tiers = new List<List<Floor>>();
@@ -292,7 +270,6 @@ public class TowerBuilder : MonoBehaviour
             bool addedToExistingTier = false;
             foreach (var tier in tiers)
             {
-                // Если разница по высоте Y меньше 0.5м — это один и тот же ярус (например, соседние колонны)
                 if (Mathf.Abs(tier[0].transform.position.y - f.transform.position.y) < 0.5f)
                 {
                     tier.Add(f);
@@ -306,15 +283,12 @@ public class TowerBuilder : MonoBehaviour
                 tiers.Add(new List<Floor> { f });
             }
         }
-
-        // 3. Рассчитываем идеальные X-координаты для каждого яруса с учетом реальной ширины блоков
         Dictionary<Floor, Vector3> startPositions = new Dictionary<Floor, Vector3>();
         Dictionary<Floor, Quaternion> startRotations = new Dictionary<Floor, Quaternion>();
         Dictionary<Floor, float> targetXPositions = new Dictionary<Floor, float>();
 
         foreach (var tier in tiers)
         {
-            // Сортируем блоки внутри яруса слева направо, чтобы колонны не менялись местами
             tier.Sort((a, b) => a.transform.position.x.CompareTo(b.transform.position.x));
 
             float totalTierWidth = 0f;
@@ -329,8 +303,6 @@ public class TowerBuilder : MonoBehaviour
                 blockWidths.Add(width);
                 totalTierWidth += width;
             }
-
-            // Начинаем расстановку от левого края симметрично относительно центра 0f
             float currentLeftEdge = -totalTierWidth / 2f;
 
             for (int i = 0; i < tier.Count; i++)
@@ -345,8 +317,6 @@ public class TowerBuilder : MonoBehaviour
                 currentLeftEdge += blockWidths[i];
             }
         }
-
-        // 4. Плавно сдвигаем все этажи и выпрямляем их наклон в 0° за 0.35 секунды
         float duration = 0.35f;
         float elapsed = 0f;
 
@@ -365,8 +335,6 @@ public class TowerBuilder : MonoBehaviour
             }
             yield return null;
         }
-
-        // Финальная точная фиксация и возврат физики
         foreach (Floor f in placedFloors)
         {
             if (f == null) continue;
