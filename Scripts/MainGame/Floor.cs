@@ -407,7 +407,6 @@ public class Floor : MonoBehaviour
 
     private void Update()
     {
-        // --- 1. МЕХАНИКА ПРОГРЕССИВНОГО ПОЖАРА И ЛОКАЛЬНЫЙ ЗВУК ГОРЕНИЯ ---
         if (isBurning && isPlaced)
         {
             fireTimer += Time.deltaTime;
@@ -427,8 +426,6 @@ public class Floor : MonoBehaviour
             localBurningAudio.Stop();
             burningFadeInProgress = 0f;
         }
-
-        // --- 1.2 МЕХАНИКА УТЕЧКИ ГАЗА (6 СЕК ДО ВЗРЫВА) ---
         if (isGasLeaking && isPlaced)
         {
             gasLeakTimer += Time.deltaTime;
@@ -444,8 +441,6 @@ public class Floor : MonoBehaviour
                 return;
             }
         }
-
-        // --- 1.3 МЕХАНИКА ПРЕСТУПЛЕНИЯ ---
         if (isCrimeActive && isPlaced)
         {
             crimeRemainingTime -= Time.deltaTime;
@@ -454,8 +449,6 @@ public class Floor : MonoBehaviour
                 ResolveCrime();
             }
         }
-
-        // --- 2. АВТОМАТИКА СТАБИЛИЗАЦИИ И ЗАВАЛОВ ---
         if (detachGravityGraceTimer > 0f)
         {
             detachGravityGraceTimer -= Time.deltaTime;
@@ -490,8 +483,6 @@ public class Floor : MonoBehaviour
                 }
             }
         }
-
-        // --- 3. ПУЛЬСАЦИЯ ИКОНКИ ЭКСТРЕННЫХ СЛУЖБ ---
         if (isServiceIconActive && serviceIconImage != null)
         {
             float pulse = 1f + Mathf.Sin(Time.time * 6f) * 0.15f;
@@ -512,14 +503,8 @@ public class Floor : MonoBehaviour
             burningFadeInProgress = 0f;
             localBurningAudio.Play();
         }
-
-        // 1. Разгон звука горения за 1.0 секунду от 0 до 1
         burningFadeInProgress = Mathf.MoveTowards(burningFadeInProgress, 1f, Time.deltaTime / 1.0f);
-
-        // 2. Динамическая громкость от силы пожара: при max (1.0) = 2x, при 0 = 0
         float intensityMult = fireIntensity * 2.0f;
-
-        // 3. Локальное затухание по 2D-расстоянию от горящего этажа до камеры
         float proximity = SoundManager.Instance.Calculate2DProximity(transform.position, 4f, 20f);
 
         float baseVol = SoundManager.Instance.WorldVolume * SoundManager.Instance.floorBurningLoop.volumeScale;
@@ -628,8 +613,6 @@ public class Floor : MonoBehaviour
             spriteRenderer.SetPropertyBlock(propertyBlock);
         }
     }
-
-    // --- ГАЗОВАЯ УТЕЧКА И ВЗРЫВ ---
     public void StartGasLeak()
     {
         if (!isPlaced || isGasLeaking) return;
@@ -705,8 +688,7 @@ public class Floor : MonoBehaviour
 
         TakeDamage(maxHealth);
     }
-
-    // --- ПРЕСТУПЛЕНИЕ И РАССЛЕДОВАНИЕ ---
+    
     public void StartCrime()
     {
         if (!isPlaced || isCrimeActive) return;
