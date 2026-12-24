@@ -22,7 +22,7 @@ public class RepairManager : MonoBehaviour
     [Tooltip("Базово 5, в престиже можно поднять до 6, 7... максимум 10")]
     [Header("Настройки Балконов ПВО (Престиж)")]
     [SerializeField] private TextMeshProUGUI antiAirButtonText;
-    [SerializeField] private double baseAntiAirCostPerFloor = 5000000; // 5 млн * номер этажа
+    [SerializeField] private double baseAntiAirCostPerFloor = 5000000;
     public bool prestigeAntiAirUnlocked = false;
     [Header("Настройки Скрепления Этажей (Престиж)")]
     [SerializeField] private TextMeshProUGUI weldButtonText;
@@ -31,8 +31,6 @@ public class RepairManager : MonoBehaviour
 
     private Floor selectedFloor;
     private string selectedFloorBaseName = "Отсек башни";
-
-    // ПУБЛИЧНОЕ СВОЙСТВО: Позволяет этажам проверять, открыты ли они сейчас в меню
     public Floor SelectedFloor => selectedFloor;
 
     private void Update()
@@ -89,8 +87,6 @@ public class RepairManager : MonoBehaviour
         if (repairPanel != null)
         {
             repairPanel.SetActive(true);
-
-            // Фикс бага: берем честное динамическое имя этажа вместо хардкода
             string dynamicFloorName = selectedFloor.FloorName;
             int floorNumber = selectedFloor.GetFloorNumber();
             floorNameText.text = $"{dynamicFloorName}\n({floorNumber} эт.)";
@@ -161,8 +157,6 @@ public class RepairManager : MonoBehaviour
                 upgradeButtonText.text = $"Ур. {curLvl} <sprite name=\"ArrowRight_0\" tint=1> {curLvl + 1}\n{formattedCost} <sprite=1>";
             }
         }
-
-        // Обновление кнопки установки / демонтажа балконов ПВО с учётом яруса колонн
         if (antiAirButtonText != null)
         {
             if (!prestigeAntiAirUnlocked)
@@ -212,8 +206,6 @@ public class RepairManager : MonoBehaviour
     public void ExecuteAntiAirPurchase()
     {
         if (selectedFloor == null || GameManager.Instance == null) return;
-
-        // Если ПВО уже стоит на этом ярусе — работаем по сценарию демонтажа с подтверждением
         if (selectedFloor.IsTierAntiAirInstalled())
         {
             if (!isConfirmingAntiAirDismantle)
@@ -232,8 +224,6 @@ public class RepairManager : MonoBehaviour
             UpdateHPVisuals();
             return;
         }
-
-        // Обычная покупка ПВО на ярус (звук покупки сыграет внутри TrySpendGold)
         if (!prestigeAntiAirUnlocked || !selectedFloor.CanInstallAntiAir()) return;
 
         double currentAntiAirCost = baseAntiAirCostPerFloor * selectedFloor.GetTierNumber();
@@ -268,14 +258,10 @@ public class RepairManager : MonoBehaviour
         if (pointer.press.wasPressedThisFrame)
         {
             Vector2 screenPos = pointer.position.ReadValue();
-
-            // 1. Если кликнули внутри самой менюшки этажа — оставляем её открытой
             if (RectTransformUtility.RectangleContainsScreenPoint(repairPanelRect, screenPos, null))
             {
                 return;
             }
-
-            // 2. Если кликнули по любой другой кнопке или панели UI (Магазин, Фарм, Настройки и т.д.) — сразу закрываем меню этажа!
             if (UnityEngine.EventSystems.EventSystem.current != null &&
                 (UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject() ||
                  UnityEngine.EventSystems.EventSystem.current.IsPointerOverGameObject(0)))
@@ -283,8 +269,6 @@ public class RepairManager : MonoBehaviour
                 CloseRepairPanel();
                 return;
             }
-
-            // 3. Если клик пришёлся в мир — проверяем, не нажал ли игрок на другой установленный этаж
             Vector2 mouseWorldPos = Camera.main.ScreenToWorldPoint(screenPos);
             RaycastHit2D hit = Physics2D.Raycast(mouseWorldPos, Vector2.zero);
 
@@ -293,11 +277,9 @@ public class RepairManager : MonoBehaviour
                 Floor floorScript = hit.collider.GetComponentInParent<Floor>();
                 if (floorScript != null && floorScript.IsPlaced)
                 {
-                    return; // SelectFloorToRepair сам переключит панель на новый этаж
+                    return;
                 }
             }
-
-            // 4. Кликнули в пустое небо — закрываем меню
             CloseRepairPanel();
         }
     }
